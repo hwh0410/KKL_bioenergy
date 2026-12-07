@@ -1,0 +1,33 @@
+{
+  "version": "2.0.3",
+  "base": "2.0.2",
+  "counts": {
+    "A02": 1,
+    "A03": 2,
+    "A04": 4,
+    "A05": 2,
+    "A06": 3,
+    "A07": 3,
+    "A08": 2,
+    "B05": 2,
+    "B06": 3,
+    "B07": 2,
+    "F02": 2,
+    "F03": 3,
+    "F04": 1,
+    "D04": 4,
+    "D05": 2,
+    "H01": 2,
+    "H02": 1,
+    "H03": 1,
+    "G03": 1,
+    "G02": 1
+  },
+  "cumulative": 98,
+  "new_interfaces": 151,
+  "cumulative_interfaces": 245,
+  "layout": "../biogas-study-v1.8/layout.json",
+  "ports": "ports.json",
+  "qa": "qa.json",
+  "status": "概念外觀及接管；電纜底部介面不代表電氣設計"
+}
