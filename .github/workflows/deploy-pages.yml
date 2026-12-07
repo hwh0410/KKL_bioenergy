@@ -199,6 +199,17 @@ jobs:
           test -s data/biogas-study-v2.3.4d/issues.json
           test -s data/biogas-study-v2.3.4d/support-bridge-report.json
           test -s data/biogas-study-v2.3.4d/qa-plan.svg
+          python3 data/biogas-study-v2.3.5/build-model.py
+          test -s data/biogas-study-v2.3.5/model.glb.gz
+          test -s data/biogas-study-v2.3.5/visual-data.json
+          test -s data/biogas-study-v2.3.5/qa.json
+          python3 -m json.tool data/biogas-study-v2.3.5/visual-data.json > /dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          s=Path('index.html').read_text()
+          Path('/tmp/kkl-viewer.js').write_text(s.split('<script>')[-1].split('</script>')[0])
+          PY
+          node --check /tmp/kkl-viewer.js
           cp -R data _site/data
           python3 -m json.tool _site/data/existing-buildings.geojson > /dev/null
           python3 -m json.tool _site/data/roads-osm.geojson > /dev/null
