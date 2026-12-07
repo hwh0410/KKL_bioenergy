@@ -1,0 +1,18 @@
+{
+  "version": "2.0.1",
+  "base": "1.9",
+  "counts": {
+    "C02": 3,
+    "C03": 3,
+    "C04": 3,
+    "C05": 3,
+    "C07": 1,
+    "C08": 1
+  },
+  "cumulative": 44,
+  "port_count": 56,
+  "layout": "../biogas-study-v1.8/layout.json",
+  "ports": "ports.json",
+  "qa": "qa.json",
+  "status": "概念外觀及接管；非原廠GA或管線設計"
+}
