@@ -73,6 +73,29 @@ jobs:
           json.loads(Path('_site/models/c04-massing-v1.4/metadata.json').read_text(encoding='utf-8'))
           print('Validated compressed C04 GLB:', len(model), 'bytes;', len(gltf.get('nodes', [])), 'nodes')
           PY
+          test -s models/biogas-study-v1.5/KKL_Jinning_C04_p07_massing_v1.5_biogas-study.glb.gz
+          test -s models/biogas-study-v1.5/preview.jpg
+          test -s models/biogas-study-v1.5/metadata.json
+          test -s models/biogas-study-v1.5/layout.json
+          test -s models/biogas-study-v1.5/layout-overview.jpg
+          mkdir -p _site/models/biogas-study-v1.5
+          cp models/biogas-study-v1.5/KKL_Jinning_C04_p07_massing_v1.5_biogas-study.glb.gz models/biogas-study-v1.5/preview.jpg models/biogas-study-v1.5/metadata.json models/biogas-study-v1.5/layout.json models/biogas-study-v1.5/README.md models/biogas-study-v1.5/layout-overview.jpg _site/models/biogas-study-v1.5/
+          python3 - <<'PY'
+          import gzip, json, struct
+          from pathlib import Path
+          model=gzip.decompress(Path('_site/models/biogas-study-v1.5/KKL_Jinning_C04_p07_massing_v1.5_biogas-study.glb.gz').read_bytes())
+          assert model[:4] == b'glTF' and struct.unpack_from('<I', model, 8)[0] == len(model), 'Invalid biogas GLB container'
+          json_length, chunk_type = struct.unpack_from('<II', model, 12)
+          assert chunk_type == 0x4E4F534A, 'Missing glTF JSON chunk'
+          gltf=json.loads(model[20:20+json_length].decode('utf-8').rstrip(' \x00'))
+          names=[n.get('name','') for n in gltf.get('nodes', [])]
+          digesters=[n for n in names if n.startswith('High-solids digester ')]
+          assert len(digesters) == 19, f'Expected 19 digesters, got {len(digesters)}'
+          assert all('H13m' in n for n in digesters), 'Digester heights do not match the equipment schedule'
+          json.loads(Path('_site/models/biogas-study-v1.5/metadata.json').read_text(encoding='utf-8'))
+          json.loads(Path('_site/models/biogas-study-v1.5/layout.json').read_text(encoding='utf-8'))
+          print('Validated biogas GLB:', len(model), 'bytes;', len(gltf.get('nodes', [])), 'nodes;', len(digesters), 'digesters')
+          PY
           cp -R data _site/data
           python3 -m json.tool _site/data/existing-buildings.geojson > /dev/null
           python3 -m json.tool _site/data/roads-osm.geojson > /dev/null

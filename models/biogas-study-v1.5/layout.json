@@ -1,0 +1,38 @@
+{
+  "title": "金寧廠厭氧沼氣場模型比例量測套排",
+  "status": "concept only; candidate parcel is not georeferenced and exceeds historical C04 p.7 plan boundary",
+  "source_scale_m_per_model_pixel": 0.6879944960440316,
+  "candidate_site_dimensions_m": [
+    140.0,
+    100.0
+  ],
+  "candidate_site_area_m2": 14000.0,
+  "model_coordinate_pixels": {
+    "x0": 100.0,
+    "x1": 303.49,
+    "north_y": 95.0,
+    "south_y": 240.35
+  },
+  "measured_clearances_m": {
+    "to_welcome_fountain_outer_edge": 42.414860681114554,
+    "new_access_road_connector": 42.31854145166838,
+    "nearest_modeled_building_estimate": 51.9
+  },
+  "zone_areas_m2": {
+    "feedstock_receiving": 1000,
+    "digesters_including_shared_apron": 5100,
+    "gas_holder_envelopes_plus_4m_gap": 1456,
+    "gas_purification": 400,
+    "chp_electrical": 900,
+    "digestate_dewatering_drying": 1600,
+    "liquid_deodorization": 800,
+    "roads_fire_buffer": 2744
+  },
+  "notes": [
+    "Scale comes from C04 p.7 graphic scale bar: 60m / 87.21 model render px = 0.688m/px.",
+    "Candidate rectangle is measured in the non-georeferenced C04 model frame.",
+    "About 8.1% of this rectangle intersects the traced historical C04 p.7 site polygon; this is not a cadastral boundary.",
+    "Gas storage zone includes two 26x26m reserved envelopes and a 4m shared aisle; purification placed in a separate 20x20m reserved zone.",
+    "Road widths and safety distances are conceptual; not code or permitting verification."
+  ]
+}

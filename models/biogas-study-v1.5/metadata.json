@@ -1,0 +1,48 @@
+{
+  "title": "金寧廠酒粕厭氧沼氣場概念量體 V1.5",
+  "revision_date": "2026-12-06",
+  "status": "概念配置與設備量體檢視；非地籍、測量、GA、施工或消防設計成果",
+  "basis": {
+    "equipment_schedule": "金門酒廠_設備清單_外型尺寸與功能性.xlsx（設備清單、尺寸與用地複核）",
+    "site_plan": "金門酒廠_全廠工程及財務規劃_ModeB (1).pdf（C04 第 7 頁）",
+    "candidate_area_assumption_m": [140, 100],
+    "model_scale_m_per_source_pixel": 0.6879944960440316,
+    "coordinate_system": "C04 第 7 頁概念模型座標，未地理定位"
+  },
+  "major_equipment_masses": [
+    {"tag":"A01", "name":"酒糟密閉料倉", "quantity":3, "dimensions_m":"8×6×6.5", "reserve_m":"10×8×9", "basis":"工程估算"},
+    {"tag":"A02-A06", "name":"污泥暫存、收受料斗、螺旋輸送、定量供料及調濕混料", "dimensions_m":"依設備清單分項；部分設備以簡化量體合併表示", "basis":"工程估算"},
+    {"tag":"B01", "name":"高固形物厭氧槽", "quantity":19, "operation":"18用1備", "dimensions_m":"Ø11×H13", "reserve_m":"15×15×17/座", "basis":"工程估算；模型已依表列高度修正為13m"},
+    {"tag":"B05", "name":"消化物緩衝槽", "quantity":2, "dimensions_m":"Ø8×H8", "reserve_m":"10×10×10/座", "basis":"工程估算"},
+    {"tag":"C01", "name":"雙膜式儲氣櫃", "quantity":2, "capacity_each_m3":4000, "dimensions_m":"Ø22×H17", "reserve_m":"26×26×19/座", "basis":"市售尺寸參考＋放大預留"},
+    {"tag":"C02-C05", "name":"粗／精脫硫、冷卻除濕、沼氣增壓", "quantity":"依設備表；含備機", "dimensions_m":"依設備表分項量體簡化表示", "basis":"工程估算／市售型號參考"},
+    {"tag":"C07", "name":"緊急火炬", "quantity":1, "dimensions_m":"Ø1.59×H8", "reserve_m":"8×8×10", "basis":"原廠尺寸＋工程預留；模型為位置示意"},
+    {"tag":"D01", "name":"沼氣發電機組", "quantity":4, "rated_power_each_kWe":1000, "dimensions_m":"12.2×2.5×5.3", "reserve_m":"17×5.5×7/座", "basis":"原廠尺寸＋工程預留"},
+    {"tag":"E01-E05", "name":"螺旋脫水、臥螺離心、低溫乾燥及沼渣輸送／暫存", "dimensions_m":"設備表最大模組參考16×3.5×4.5；其餘依表列簡化表示", "basis":"工程估算／市售尺寸參考"},
+    {"tag":"F01/F03/F04", "name":"沼液調節及除臭設備", "dimensions_m":"F01 8×8×7；F03 4×3×6；F04 20×14×3", "basis":"工程估算／市售尺寸參考"}
+  ],
+  "site_measurements": {
+    "concept_envelope_m": [140, 100],
+    "area_m2": 14000,
+    "clearance_to_welcome_fountain_outer_edge_m": 42.4,
+    "new_access_road_connector_m": 42.3,
+    "nearest_modeled_building_estimate_m": 51.9,
+    "intersection_with_traced_historical_c04_site_polygon_percent_approx": 8.1
+  },
+  "zone_areas_m2": {
+    "receiving_and_conveying": 1000,
+    "digesters_and_shared_apron": 5100,
+    "digestate_dewatering_and_drying": 1600,
+    "liquid_and_deodorization": 800,
+    "gas_holders_and_purification": 1456,
+    "chp_and_electrical": 900,
+    "roads_fire_access_and_buffer": 2744,
+    "total": 14000
+  },
+  "limitations": [
+    "C04 第 7 頁非地籍圖，場區模型未地理定位；140×100m 是概念假設。套放範圍僅約8.1%落在目前描繪的歷史基地外框內，必須先核對土地權屬及實際邊界。",
+    "設備外型多為工程估算或相近產品參考，並非已核定原廠GA尺寸；除料倉、厭氧槽、儲氣櫃、發電機與部分主要設備外，圖中小型設備採簡化量體。",
+    "儲氣設備區為1,456m²，另配置400m²純化區；設備表原「儲氣及純化」合計1,200m²。本模型分開配置兩座26×26m儲氣預留框、4m共用通道及純化設備區，合計1,856m²，須再核對法定間距與占地需求。",
+    "道路、消防、吊裝及危險區距離仍需依地形、法規、風險分析、原廠GA與消防審查重做。"
+  ]
+}
