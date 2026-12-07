@@ -170,6 +170,11 @@ jobs:
           test -s data/biogas-study-v2.3.3/model.glb.gz
           test -s data/biogas-study-v2.3.3/qa.json
           test -s data/biogas-study-v2.3.3/routes.json
+          python3 data/biogas-study-v2.3.4/build-model.py
+          test -s data/biogas-study-v2.3.4/model.glb.gz
+          test -s data/biogas-study-v2.3.4/qa.json
+          test -s data/biogas-study-v2.3.4/issues.json
+          test -s data/biogas-study-v2.3.4/qa-plan.svg
           cp -R data _site/data
           python3 -m json.tool _site/data/existing-buildings.geojson > /dev/null
           python3 -m json.tool _site/data/roads-osm.geojson > /dev/null
