@@ -96,6 +96,8 @@ jobs:
           json.loads(Path('_site/models/biogas-study-v1.5/layout.json').read_text(encoding='utf-8'))
           print('Validated biogas GLB:', len(model), 'bytes;', len(gltf.get('nodes', [])), 'nodes;', len(digesters), 'digesters')
           PY
+          python3 data/biogas-study-v1.8/build-model.py
+          test -s data/biogas-study-v1.8/model.glb.gz
           cp -R data _site/data
           python3 -m json.tool _site/data/existing-buildings.geojson > /dev/null
           python3 -m json.tool _site/data/roads-osm.geojson > /dev/null

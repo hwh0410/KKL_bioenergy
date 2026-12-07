@@ -1,0 +1,171 @@
+{
+  "version": "1.8",
+  "base_commit": "6b4cb30ab373f5bb338fc507079f7e3b26d4c2e2",
+  "source_blob": "ae8ca119f38c917d7f7b67062748eba698ff7e13",
+  "base_dimensions_m": [
+    140,
+    100
+  ],
+  "new_origin_world_xz": [
+    -137.26177978515625,
+    -226.4369659423828
+  ],
+  "translation_m": {
+    "east": 140,
+    "north": 52.03
+  },
+  "shared_south_road": {
+    "existing_name": "Road surface | North internal road",
+    "existing_width_m": 6.5,
+    "shared_length_m": 97.68,
+    "shared_area_m2": 586.09,
+    "new_west_extension_length_m": 42.32,
+    "old_external_connector_removed_m": 42.31854
+  },
+  "illustrative_perimeter": {
+    "original_southern_edge_z": -221.63,
+    "intrusion_m": 4.81,
+    "north_shift_m": 7.9,
+    "clearance_m": 3.09,
+    "trees_moved": [
+      {
+        "id": "024",
+        "nodes": [
+          478,
+          479
+        ],
+        "shift_north_m": 23
+      },
+      {
+        "id": "026",
+        "nodes": [
+          482,
+          483
+        ],
+        "shift_north_m": 22
+      },
+      {
+        "id": "028",
+        "nodes": [
+          486,
+          487
+        ],
+        "shift_north_m": 22.7
+      },
+      {
+        "id": "030",
+        "nodes": [
+          490,
+          491
+        ],
+        "shift_north_m": 23.3
+      },
+      {
+        "id": "032",
+        "nodes": [
+          494,
+          495
+        ],
+        "shift_north_m": 22.4
+      },
+      {
+        "id": "034",
+        "nodes": [
+          498,
+          499
+        ],
+        "shift_north_m": 23
+      },
+      {
+        "id": "036",
+        "nodes": [
+          502,
+          503
+        ],
+        "shift_north_m": 22
+      },
+      {
+        "id": "038",
+        "nodes": [
+          506,
+          507
+        ],
+        "shift_north_m": 22.7
+      },
+      {
+        "id": "040",
+        "nodes": [
+          510,
+          511
+        ],
+        "shift_north_m": 23.3
+      }
+    ],
+    "warning": "示意道路及樹列，非實測邊界；整條示意北側道路平移，受影響樹列局部移位。"
+  },
+  "historical_c04": {
+    "overlap_area_m2": 4846.59,
+    "outside_area_m2": 9153.41,
+    "overlap_percent": 34.62,
+    "northward_extension_at_west_m": 105.76,
+    "northward_extension_at_east_m": 50.93,
+    "max_northward_extension_m": 105.76,
+    "warning": "歷史基地多邊形不是地籍，外擴面積不等於可取得土地。"
+  },
+  "areas": {
+    "total_m2": 14000,
+    "zone_m2": 11194,
+    "road_m2": 2544,
+    "unassigned_buffer_m2": 262,
+    "equipment_reserve_m2": 9357.5,
+    "road_and_buffer_m2": 2806,
+    "shared_existing_road_m2": 586.09,
+    "new_internal_road_m2": 1957.91
+  },
+  "qa": {
+    "equipment_count": 98,
+    "reserve_count": 98,
+    "rigid_translation": false,
+    "existing_context_object_bbox_collisions": [],
+    "existing_building_collision_count": 0,
+    "external_connector_removed": true,
+    "mesh_dimensions_unchanged": true,
+    "road_geometry_overlap_intentionally_shared": true,
+    "browser_render_tested": false,
+    "zone_group_translation": true,
+    "reserve_overlaps": 0,
+    "road_zone_overlaps": 0
+  },
+  "limitations": [
+    "未驗證地籍、現況道路與樹列、道路共用權限、消防與車輛轉彎。",
+    "候選區支承地面為示意，不修改歷史C04基地多邊形。",
+    "北側示意路整條移位；非施工指令。",
+    "歷史基地重疊率依GLB基地頂點多邊形裁切。"
+  ],
+  "rearrangement": {
+    "source_version": "1.7",
+    "zone_z_translation_m": {
+      "B-main": 34,
+      "B-aux": 34,
+      "C-treatment": 34,
+      "C-flare": 34,
+      "C-storage": -66,
+      "D": -66
+    },
+    "road_changes": {
+      "middle": {
+        "z": 28,
+        "d": 6
+      },
+      "east-north": {
+        "z": 0,
+        "d": 28
+      },
+      "east-south": {
+        "z": 34,
+        "d": 60
+      }
+    },
+    "description": "中央與右側上下兩排對調，左側三區、基地及南側共用道路不變。"
+  }
+}
