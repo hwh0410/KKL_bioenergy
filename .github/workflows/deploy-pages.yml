@@ -98,6 +98,9 @@ jobs:
           PY
           python3 data/biogas-study-v1.8/build-model.py
           test -s data/biogas-study-v1.8/model.glb.gz
+          python3 data/biogas-study-v1.9/build-model.py
+          test -s data/biogas-study-v1.9/model.glb.gz
+          test -s data/biogas-study-v1.9/qa.json
           cp -R data _site/data
           python3 -m json.tool _site/data/existing-buildings.geojson > /dev/null
           python3 -m json.tool _site/data/roads-osm.geojson > /dev/null

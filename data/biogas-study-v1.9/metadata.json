@@ -1,0 +1,37 @@
+{
+  "version": "1.9",
+  "base_version": "1.8",
+  "base_commit": "ab824f65903963e81b72028604d6cd1ea76e3da9",
+  "layout": "../biogas-study-v1.8/layout.json",
+  "detailed": {
+    "B01": {
+      "count": 19,
+      "design": "銀灰金屬保溫外殼、鈑金接縫、微錐槽頂、攪拌馬達、護欄、梯、法蘭及基座"
+    },
+    "C01": {
+      "count": 2,
+      "design": "米白雙膜曲面、膜縫、固定環、混凝土基座、支撐風機"
+    },
+    "D01": {
+      "count": 4,
+      "design": "淺灰貨櫃、深灰藍底座、鈑金、維修門、百葉及排煙管"
+    },
+    "A01": {
+      "count": 3,
+      "design": "金屬密閉料倉、斜斗、支撐架、出料及梯"
+    },
+    "F01": {
+      "count": 2,
+      "design": "金屬沼液槽、護欄、梯、法蘭及基座"
+    }
+  },
+  "palette": {
+    "steel": "#C5CDD0",
+    "membrane": "#F0F0E6",
+    "dark": "#526B79",
+    "concrete": "#D8D5CC",
+    "yellow": "#E3BD43"
+  },
+  "status": "概念設備外觀；非原廠GA、施工及安全設計",
+  "qa": "qa.json"
+}
