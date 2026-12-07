@@ -1,0 +1,50 @@
+{
+  "title": "金寧廠酒粕厭氧沼氣場概念量體 V1.6",
+  "revision_date": "2026-12-07",
+  "status": "幾何校核通過；工程概念套排，非核定GA/消防/地籍",
+  "basis": {
+    "layout": "全廠工程及財務規劃 ModeB 第6頁（概念配置）；第7頁（設備數量）",
+    "equipment": "設備清單_外型尺寸與功能性：設備清單、用地分區、尺寸與用地複核",
+    "background": "沿用 V1.5 中原 C04 V1.4 既有廠區網格；未地理定位",
+    "source_v15_blob": "1c71be08fd66a8bd385a93d5fb64c0c2a794b946"
+  },
+  "site_measurements": {
+    "concept_envelope_m": [
+      140,
+      100
+    ],
+    "area_m2": 14000,
+    "clearance_to_welcome_fountain_outer_edge_m_prior_v15": 42.4,
+    "new_access_road_connector_m": 42.31854,
+    "intersection_historical_c04_percent_prior_v15": 8.1,
+    "warning": "原基地位置未變更；8.1%與水池距離為V1.5歷史圖面估計，未重新實測"
+  },
+  "zone_areas_m2": {
+    "receiving": 896,
+    "digesters_main": 4500,
+    "digesters_aux": 462,
+    "digesters_combined": 4962,
+    "dewatering_drying": 1152,
+    "liquid_deodorization": 960,
+    "gas_storage": 1456,
+    "gas_purification": 504,
+    "flare": 144,
+    "gas_combined_with_flare": 2104,
+    "chp_electrical": 1120,
+    "roads": 2544,
+    "unassigned_buffer": 262,
+    "total": 14000
+  },
+  "note": "combined 欄位為小計，不得重複加總；layout.json 的 zones 為互斥分區",
+  "equipment_count": 98,
+  "standalone_reserve_total_m2": 9357.5,
+  "qa": "qa.json",
+  "equipment_schedule": "equipment-schedule.json",
+  "layout": "layout.json",
+  "limitations": [
+    "6m 道路為概念幾何，未驗證車輛掃掠、回轉、消防、防爆或火炬輻射",
+    "B03 併入槽體；本體依 B01 直徑11、高13，外保溫11.3×13.3未另建；需核定GA",
+    "外部接線與歷史基地重疊比例沿用 V1.5，未確認地籍、現況路權或高程",
+    "未建置管線、平台、樓梯、地下基礎、卸料回轉區及獨立消防設施；整合設備不另計面積"
+  ]
+}

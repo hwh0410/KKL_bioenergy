@@ -21,9 +21,9 @@ aside{padding:18px}h2{font-size:16px;margin:0 0 12px}h3{font-size:13px;margin:19
 footer{max-width:1450px;padding:0 17px 24px;margin:auto;font-size:12px;color:#7b8b85}
 @media(max-width:850px){main{display:flex;flex-direction:column;padding:8px}#viewport{height:61vh;min-height:340px}aside{padding:14px}}
 </style></head><body>
-<header><div class="kicker">KKL BIOENERGY · HISTORICAL EIA PLANS</div><h1>金門酒廠金寧廠｜C04 設計配置 3D 量體圖</h1><p>以 C04 第 7 頁歷史配置圖重建場區相對位置 · 建築外觀 V1.4／酒粕厭氧沼氣場量體 V1.5</p></header>
+<header><div class="kicker">KKL BIOENERGY · HISTORICAL EIA PLANS</div><h1>金門酒廠金寧廠｜C04 設計配置 3D 量體圖</h1><p>以 C04 第 7 頁歷史配置圖重建場區相對位置 · 建築外觀 V1.4／酒粕厭氧沼氣場量體 V1.6（保留 V1.5）</p></header>
 <main><section class="panel"><div class="toolbar">
-<select id="mapMode" aria-label="配置圖版本"><option value="c04massing">C04 第 7 頁：3D 建築立面與環境 V1.4</option><option value="biogasStudy">酒粕厭氧沼氣場：設備量體與分區 V1.5</option><option value="qa098">V0.9.8：水景原始向量誤差審查</option><option value="integrated097">V0.9.7：全廠＋景觀整合圖</option><option value="fountain096">V0.9.6：迎賓水池與景觀主軸</option><option value="roads095">V0.9.5：道路雙側邊線檢查</option><option value="snap">V0.9.4：PDF 向量校正（六處）</option><option value="semantic">V0.9.3：分類候選輪廓（需核對）</option><option value="existing">環評圖 4.2.2-1：既有廠區</option><option value="expansion">環評圖 4.2.2-2：擴建範圍</option><option value="legacy">早期彩色示意圖（僅供比較）</option></select>
+<select id="mapMode" aria-label="配置圖版本"><option value="c04massing">C04 第 7 頁：3D 建築立面與環境 V1.4</option><option value="biogasV16">酒粕厭氧沼氣場：校核與重排 V1.6</option><option value="biogasStudy">酒粕厭氧沼氣場：設備量體與分區 V1.5（歷史版本）</option><option value="qa098">V0.9.8：水景原始向量誤差審查</option><option value="integrated097">V0.9.7：全廠＋景觀整合圖</option><option value="fountain096">V0.9.6：迎賓水池與景觀主軸</option><option value="roads095">V0.9.5：道路雙側邊線檢查</option><option value="snap">V0.9.4：PDF 向量校正（六處）</option><option value="semantic">V0.9.3：分類候選輪廓（需核對）</option><option value="existing">環評圖 4.2.2-1：既有廠區</option><option value="expansion">環評圖 4.2.2-2：擴建範圍</option><option value="legacy">早期彩色示意圖（僅供比較）</option></select>
 <button id="fit" class="primary">完整圖面</button><button id="zi">＋</button><button id="zo">－</button>
 <a id="download" class="download" href="./models/c04-massing-v1.4/KKL_Jinning_C04_p07_massing_v1.4.glb.gz" download>下載 3D 量體 GLB</a></div>
 <div id="viewport"><div id="hint">正在讀取 C04 3D 量體…</div></div></section>
@@ -32,7 +32,7 @@ footer{max-width:1450px;padding:0 17px 24px;margin:auto;font-size:12px;color:#7b
 <h3>環評基準</h3><div class="legend"><span class="swatch" style="background:#dfeddc"></span>計畫基地總面積 204,820 m²</div>
 <div class="legend"><span class="swatch" style="background:#45b968"></span>A 新增廠區用地</div><div class="legend"><span class="swatch" style="background:#a9b7bc"></span>B 既有廠區用地</div><div class="legend"><span class="swatch" style="background:#de9c86"></span>C 廠內擴建用地</div>
 <div class="warn">本圖依歷史設計配置建模，並非竣工現況或測量成果。建築高度與立面細節為示意值；平面位置依圖面比例尺換算，不能用於施工、淨距或地籍認定。規劃設施不等於已完工建物。</div>
-<h3>沼氣場概念配置</h3><p class="note">候選範圍假設 140 × 100 m（14,000 m²）。設備預留依清單尺寸建模，請檢視分區量測與設備尺寸摘要。</p><a class="download" href="./models/biogas-study-v1.5/layout-overview.jpg" target="_blank" rel="noopener">開啟分區量測圖</a> <a class="download" href="./models/biogas-study-v1.5/metadata.json" target="_blank" rel="noopener">設備尺寸摘要</a><div class="warn">重要：此範圍目前只有約 8.1% 落在 C04 第 7 頁描繪的歷史基地多邊形內；C04 不是地籍圖，須先核實土地界址及道路接點。設備表原「儲氣及純化」合計 1,200 m²；模型分為儲氣設備區 1,456 m²及純化區 400 m²（合計 1,856 m²），皆為初步預留，非安全距離。</div><h3>建模規格</h3><a class="download" href="https://github.com/hwh0410/KKL_bioenergy/blob/main/docs/V0.9-EIA-modeling-baseline.md" target="_blank" rel="noopener">開啟 V0.9 建模規格</a>
+<h3>沼氣場概念配置 V1.6</h3><p class="note">140×100 m；98 件/套獨立設備依尺寸清單配置。處理區 11,194 m²、道路 2,544 m²、其他緩衝 262 m²。6 m 道路已連接外部概念接線；尚未確認轉彎、消防、火炬安全間距或地籍。</p><a class="download" href="./data/biogas-study-v1.6/layout-overview.svg" target="_blank" rel="noopener">V1.6 等比例分區圖</a> <a class="download" href="./data/biogas-study-v1.6/metadata.json" target="_blank" rel="noopener">V1.6 尺寸摘要</a> <a class="download" href="./data/biogas-study-v1.6/equipment-schedule.json" target="_blank" rel="noopener">設備清單</a> <a class="download" href="./data/biogas-study-v1.6/qa.json" target="_blank" rel="noopener">幾何校核</a><h3>歷史 V1.5 參考</h3><p class="note">候選範圍假設 140 × 100 m（14,000 m²）。設備預留依清單尺寸建模，請檢視分區量測與設備尺寸摘要。</p><a class="download" href="./models/biogas-study-v1.5/layout-overview.jpg" target="_blank" rel="noopener">開啟分區量測圖</a> <a class="download" href="./models/biogas-study-v1.5/metadata.json" target="_blank" rel="noopener">設備尺寸摘要</a><div class="warn">重要：此範圍目前只有約 8.1% 落在 C04 第 7 頁描繪的歷史基地多邊形內；C04 不是地籍圖，須先核實土地界址及道路接點。設備表原「儲氣及純化」合計 1,200 m²；模型分為儲氣設備區 1,456 m²及純化區 400 m²（合計 1,856 m²），皆為初步預留，非安全距離。</div><h3>建模規格</h3><a class="download" href="https://github.com/hwh0410/KKL_bioenergy/blob/main/docs/V0.9-EIA-modeling-baseline.md" target="_blank" rel="noopener">開啟 V0.9 建模規格</a>
 <h3>周邊環境與道路位置校核</h3><p class="note">外圍道路、綠地與樹列為氣氛示意，並非現況測繪成果。</p><a class="download" href="./models/c04-massing-v1.4/render-context-isometric.jpg" target="_blank" rel="noopener">全場鳥瞰渲染</a> <a class="download" href="./models/c04-massing-v1.4/render-visitor-landscape.jpg" target="_blank" rel="noopener">水景近景渲染</a> <a class="download" href="./models/c04-massing-v1.4/road-clearance-QA.md" target="_blank" rel="noopener">建物／道路校核報告</a>
 </aside></main><footer>資料依據：C04.PDF 第 7 頁歷史廠區配置圖、金門酒廠主要設備清單｜模型是空間檢視用概念量體，非地籍、測量、施工或竣工圖。</footer>
 <script>
@@ -54,11 +54,13 @@ footer{max-width:1450px;padding:0 17px 24px;margin:auto;font-size:12px;color:#7b
  function zoom(k){if(viewer){const orbit=viewer.getCameraOrbit();viewer.cameraOrbit=`${orbit.theta}rad ${orbit.phi}rad ${Math.max(1,Math.min(1500,orbit.radius*k))}m`;return}if(!svg)return;const cx=box.x+box.w/2,cy=box.y+box.h/2;box.w=Math.max(100,Math.min(1800,box.w*k));box.h=box.w*src.view[3]/src.view[2];box.x=cx-box.w/2;box.y=cy-box.h/2;setView()}
  async function load(key){
   modeKey=key;if(activeModelUrl){URL.revokeObjectURL(activeModelUrl);activeModelUrl=null}viewer=null;el('layerList').replaceChildren();viewport.querySelector('svg')?.remove();viewport.querySelector('model-viewer')?.remove();viewport.querySelector('#modelPreviewFallback')?.remove();svg=null;
-  if(key==='biogasStudy'){
-   const model='./models/biogas-study-v1.5/KKL_Jinning_C04_p07_massing_v1.5_biogas-study.glb.gz';
-   const poster='./models/biogas-study-v1.5/preview.jpg';
-   el('source').textContent='酒粕厭氧沼氣場概念量體 V1.5：依設備清單尺寸建置主要設備外型，並疊合至 C04 第 7 頁歷史廠區模型。包含 19 座厭氧槽（18用1備）、2座雙膜儲氣櫃、4台1MW發電機，以及收料、脫水、除臭與廠內道路分區。量體用於空間關係檢視。';
-   el('download').removeAttribute('href');el('download').download='KKL_Jinning_C04_p07_massing_v1.5_biogas-study.glb';
+  if(key==='biogasStudy'||key==='biogasV16'){
+   const is16=key==='biogasV16';
+   const v16root='./data/biogas-study-v1.6/';
+   const model=is16?v16root+'model.glb.gz':'./models/biogas-study-v1.5/KKL_Jinning_C04_p07_massing_v1.5_biogas-study.glb.gz';
+   const poster=is16?v16root+'layout-overview.svg':'./models/biogas-study-v1.5/preview.jpg';
+   el('source').textContent=is16?'V1.6：依設備表重排98件/套，校正19座厭氧槽高度、補齊火炬和附屬設備，6m道路與外部接線連續，分區與配置預留無正面積重疊。地籍、消防及車輛轉彎仍待核實。':'酒粕厭氧沼氣場概念量體 V1.5：依設備清單尺寸建置主要設備外型，並疊合至 C04 第 7 頁歷史廠區模型。包含 19 座厭氧槽（18用1備）、2座雙膜儲氣櫃、4台1MW發電機，以及收料、脫水、除臭與廠內道路分區。量體用於空間關係檢視。';
+   el('download').removeAttribute('href');el('download').download=is16?'KKL_Jinning_biogas-study_v1.6.glb':'KKL_Jinning_C04_p07_massing_v1.5_biogas-study.glb';
    hint.textContent='拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 設備與選址為概念量體';
    try{
     if(!customElements.get('model-viewer')){
@@ -72,7 +74,7 @@ footer{max-width:1450px;padding:0 17px 24px;margin:auto;font-size:12px;color:#7b
     viewer=document.createElement('model-viewer');viewer.setAttribute('src',activeModelUrl);viewer.setAttribute('poster',poster);viewer.setAttribute('alt','金門酒廠金寧廠酒粕厭氧沼氣場設備量體與分區概念模型');viewer.setAttribute('camera-controls','');viewer.setAttribute('camera-orbit','35deg 62deg 80%');viewer.setAttribute('touch-action','pan-y');viewer.setAttribute('interaction-prompt','auto');viewer.setAttribute('shadow-intensity','0.8');viewer.setAttribute('exposure','1');viewer.setAttribute('environment-image','neutral');viewer.style.cssText='position:absolute;inset:0;width:100%;height:100%;background:#eef3f0;--poster-color:#eef3f0;z-index:1';
     viewer.addEventListener('load',()=>{fallback.hidden=true;hint.textContent='拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 設備與選址為概念量體'});
     viewer.addEventListener('error',()=>{hint.textContent='互動 3D 無法載入；目前顯示同版靜態預覽。可下載 GLB 檢視。'});
-    viewport.prepend(viewer);el('selection').textContent='沼氣場：顯示 19 座厭氧槽、雙膜儲氣櫃及主要處理設備；平面分區與尺寸摘要見右側連結。';
+    viewport.prepend(viewer);el('selection').textContent=is16?'V1.6：98件/套獨立設備與預留框；右側可開啟等比例分區圖、工程尺寸清單及幾何校核。':'沼氣場：顯示 19 座厭氧槽、雙膜儲氣櫃及主要處理設備；平面分區與尺寸摘要見右側連結。';
    }catch(e){hint.textContent='3D 模型載入失敗：'+e.message;console.error(e)}
    return;
   }
@@ -117,14 +119,14 @@ footer{max-width:1450px;padding:0 17px 24px;margin:auto;font-size:12px;color:#7b
   }catch(e){hint.textContent='圖面載入失敗：'+e.message;console.error(e)}
  }
  el('mapMode').addEventListener('change',e=>load(e.target.value));
- el('fit').onclick=()=>{if((modeKey==='c04massing'||modeKey==='biogasStudy')&&viewer)viewer.resetCameraOrbit();else if(svg){box={x:src.view[0],y:src.view[1],w:src.view[2],h:src.view[3]};setView()}};
+ el('fit').onclick=()=>{if((modeKey==='c04massing'||modeKey==='biogasStudy'||modeKey==='biogasV16')&&viewer)viewer.resetCameraOrbit();else if(svg){box={x:src.view[0],y:src.view[1],w:src.view[2],h:src.view[3]};setView()}};
  el('zi').onclick=()=>zoom(.8);el('zo').onclick=()=>zoom(1.25);
  viewport.addEventListener('pointerdown',e=>{if(!svg||e.button!==0)return;start={x:e.clientX,y:e.clientY,box:{...box}};viewport.setPointerCapture(e.pointerId);viewport.classList.add('drag')});
  viewport.addEventListener('pointermove',e=>{if(!start||!svg)return;const r=svg.getBoundingClientRect(),sc=Math.min(r.width/src.view[2],r.height/src.view[3]);box.x=start.box.x-(e.clientX-start.x)*box.w/(src.view[2]*sc);box.y=start.box.y-(e.clientY-start.y)*box.h/(src.view[3]*sc);setView()});
  viewport.addEventListener('pointerup',()=>{start=null;viewport.classList.remove('drag')});
  viewport.addEventListener('pointercancel',()=>{start=null;viewport.classList.remove('drag')});
  viewport.addEventListener('wheel',e=>{if(svg){e.preventDefault();zoom(e.deltaY>0?1.08:.925)}},{passive:false});
- el('mapMode').value='c04massing';await load('c04massing');
+ el('mapMode').value='biogasV16';await load('biogasV16');
 })();
 </script>
 </body></html>

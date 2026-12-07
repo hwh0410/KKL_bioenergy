@@ -1,0 +1,830 @@
+{
+  "version": "1.6",
+  "source": "上傳設備清單 Excel 的工程尺寸整理；未發布原始檔、型號比選與財務資訊",
+  "units": "L,W,H (m)",
+  "standalone": [
+    {
+      "tag": "A01",
+      "name": "酒糟密閉料倉",
+      "quantity": 3,
+      "body_LWH_m": [
+        8,
+        6,
+        6.5
+      ],
+      "reserve_LWH_m": [
+        10,
+        8,
+        9
+      ],
+      "operation_note": "3用",
+      "zone": "A",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "A02",
+      "name": "污泥暫存槽",
+      "quantity": 1,
+      "body_LWH_m": [
+        3,
+        3,
+        4
+      ],
+      "reserve_LWH_m": [
+        5,
+        5,
+        5.5
+      ],
+      "operation_note": "1用",
+      "zone": "A",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "A03",
+      "name": "收受料斗",
+      "quantity": 2,
+      "body_LWH_m": [
+        5,
+        3,
+        3.5
+      ],
+      "reserve_LWH_m": [
+        7,
+        5,
+        5
+      ],
+      "operation_note": "2用",
+      "zone": "A",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "A04",
+      "name": "螺旋輸送機",
+      "quantity": 4,
+      "body_LWH_m": [
+        8,
+        0.9,
+        1.3
+      ],
+      "reserve_LWH_m": [
+        10,
+        2,
+        2.5
+      ],
+      "operation_note": "依動線",
+      "zone": "A",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "A05",
+      "name": "定量供料系統",
+      "quantity": 2,
+      "body_LWH_m": [
+        3,
+        2,
+        2.5
+      ],
+      "reserve_LWH_m": [
+        4.5,
+        3.5,
+        4
+      ],
+      "operation_note": "2用",
+      "zone": "A",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "A06",
+      "name": "調濕混料緩衝槽",
+      "quantity": 3,
+      "body_LWH_m": [
+        5,
+        5,
+        6
+      ],
+      "reserve_LWH_m": [
+        7,
+        7,
+        8
+      ],
+      "operation_note": "2用1備",
+      "zone": "A",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "A07",
+      "name": "高固形物輸送泵",
+      "quantity": 3,
+      "body_LWH_m": [
+        4,
+        1.2,
+        1.5
+      ],
+      "reserve_LWH_m": [
+        7,
+        3,
+        2.8
+      ],
+      "operation_note": "2用1備",
+      "zone": "A",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "A08",
+      "name": "回流液泵",
+      "quantity": 2,
+      "body_LWH_m": [
+        2.5,
+        0.9,
+        1.2
+      ],
+      "reserve_LWH_m": [
+        4,
+        2,
+        2.4
+      ],
+      "operation_note": "1用1備",
+      "zone": "A",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "B01",
+      "name": "高固形物厭氧槽",
+      "quantity": 19,
+      "body_LWH_m": [
+        11,
+        11,
+        13
+      ],
+      "reserve_LWH_m": [
+        15,
+        15,
+        17
+      ],
+      "operation_note": "18用1備",
+      "zone": "B-main",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "B05",
+      "name": "消化物緩衝槽",
+      "quantity": 2,
+      "body_LWH_m": [
+        8,
+        8,
+        8
+      ],
+      "reserve_LWH_m": [
+        10,
+        10,
+        10
+      ],
+      "operation_note": "2用",
+      "zone": "B-aux",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "B06",
+      "name": "消化物輸送泵",
+      "quantity": 3,
+      "body_LWH_m": [
+        3.5,
+        1.2,
+        1.5
+      ],
+      "reserve_LWH_m": [
+        6.5,
+        3,
+        2.8
+      ],
+      "operation_note": "2用1備",
+      "zone": "B-aux",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "B07",
+      "name": "熱交換系統",
+      "quantity": 2,
+      "body_LWH_m": [
+        4,
+        2,
+        2.5
+      ],
+      "reserve_LWH_m": [
+        6,
+        4,
+        4
+      ],
+      "operation_note": "1用1備",
+      "zone": "B-aux",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "C01",
+      "name": "雙膜式儲氣櫃",
+      "quantity": 2,
+      "body_LWH_m": [
+        22,
+        22,
+        17
+      ],
+      "reserve_LWH_m": [
+        26,
+        26,
+        19
+      ],
+      "operation_note": "2用",
+      "zone": "C-storage",
+      "size_basis": "市售尺寸參考＋放大預留"
+    },
+    {
+      "tag": "C02",
+      "name": "生物粗脫硫",
+      "quantity": 3,
+      "body_LWH_m": [
+        5,
+        4,
+        8
+      ],
+      "reserve_LWH_m": [
+        7,
+        6,
+        10
+      ],
+      "operation_note": "2用1備",
+      "zone": "C-treatment",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "C03",
+      "name": "精脫硫塔",
+      "quantity": 3,
+      "body_LWH_m": [
+        3,
+        3,
+        5.5
+      ],
+      "reserve_LWH_m": [
+        5,
+        5,
+        8
+      ],
+      "operation_note": "2用1備",
+      "zone": "C-treatment",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "C04",
+      "name": "冷卻除濕",
+      "quantity": 3,
+      "body_LWH_m": [
+        5,
+        2.5,
+        2.8
+      ],
+      "reserve_LWH_m": [
+        7,
+        4.5,
+        4
+      ],
+      "operation_note": "2用1備",
+      "zone": "C-treatment",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "C05",
+      "name": "沼氣增壓風機",
+      "quantity": 3,
+      "body_LWH_m": [
+        3,
+        1.6,
+        2
+      ],
+      "reserve_LWH_m": [
+        5,
+        3,
+        3
+      ],
+      "operation_note": "2用1備",
+      "zone": "C-treatment",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "C07",
+      "name": "緊急火炬",
+      "quantity": 1,
+      "body_LWH_m": [
+        1.59,
+        1.59,
+        8
+      ],
+      "reserve_LWH_m": [
+        8,
+        8,
+        10
+      ],
+      "operation_note": "1用",
+      "zone": "C-flare",
+      "size_basis": "原廠尺寸＋工程預留"
+    },
+    {
+      "tag": "C08",
+      "name": "氣體分析與流量計",
+      "quantity": 1,
+      "body_LWH_m": [
+        1.5,
+        0.8,
+        2
+      ],
+      "reserve_LWH_m": [
+        2.5,
+        2,
+        2.5
+      ],
+      "operation_note": "1式",
+      "zone": "C-treatment",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "D01",
+      "name": "沼氣發電機組",
+      "quantity": 4,
+      "body_LWH_m": [
+        12.2,
+        2.5,
+        5.3
+      ],
+      "reserve_LWH_m": [
+        17,
+        5.5,
+        7
+      ],
+      "operation_note": "4台調度",
+      "zone": "D",
+      "size_basis": "原廠尺寸＋工程預留"
+    },
+    {
+      "tag": "D04",
+      "name": "緊急散熱裝置",
+      "quantity": 4,
+      "body_LWH_m": [
+        5,
+        2.5,
+        3
+      ],
+      "reserve_LWH_m": [
+        7,
+        4.5,
+        4.5
+      ],
+      "operation_note": "4台",
+      "zone": "D",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "D05",
+      "name": "熱水緩衝槽",
+      "quantity": 2,
+      "body_LWH_m": [
+        4,
+        4,
+        5
+      ],
+      "reserve_LWH_m": [
+        6,
+        6,
+        7
+      ],
+      "operation_note": "2座",
+      "zone": "D",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "E01",
+      "name": "螺旋擠壓脫水機",
+      "quantity": 3,
+      "body_LWH_m": [
+        3,
+        1.5,
+        2
+      ],
+      "reserve_LWH_m": [
+        5,
+        3.5,
+        4
+      ],
+      "operation_note": "3台",
+      "zone": "E",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "E02",
+      "name": "臥螺離心機",
+      "quantity": 3,
+      "body_LWH_m": [
+        4.1,
+        1.5,
+        1.2
+      ],
+      "reserve_LWH_m": [
+        8,
+        4,
+        4
+      ],
+      "operation_note": "3台",
+      "zone": "E",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "E03",
+      "name": "低溫乾燥機",
+      "quantity": 2,
+      "body_LWH_m": [
+        16,
+        3.5,
+        4.5
+      ],
+      "reserve_LWH_m": [
+        20,
+        6,
+        6
+      ],
+      "operation_note": "2台",
+      "zone": "E",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "E04",
+      "name": "沼渣輸送機",
+      "quantity": 3,
+      "body_LWH_m": [
+        8,
+        0.8,
+        1.2
+      ],
+      "reserve_LWH_m": [
+        10,
+        2,
+        2.5
+      ],
+      "operation_note": "3台",
+      "zone": "E",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "E05",
+      "name": "沼渣儲存區",
+      "quantity": 1,
+      "body_LWH_m": [
+        20,
+        15,
+        5
+      ],
+      "reserve_LWH_m": [
+        24,
+        18,
+        7
+      ],
+      "operation_note": "1區",
+      "zone": "E",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "F01",
+      "name": "沼液調節槽",
+      "quantity": 2,
+      "body_LWH_m": [
+        8,
+        8,
+        7
+      ],
+      "reserve_LWH_m": [
+        10,
+        10,
+        9
+      ],
+      "operation_note": "2座",
+      "zone": "F",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "F02",
+      "name": "沼液輸送/計量泵",
+      "quantity": 2,
+      "body_LWH_m": [
+        2.5,
+        0.8,
+        1.2
+      ],
+      "reserve_LWH_m": [
+        4,
+        2,
+        2.3
+      ],
+      "operation_note": "2台",
+      "zone": "F",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "F03",
+      "name": "洗滌塔及引風機",
+      "quantity": 3,
+      "body_LWH_m": [
+        4,
+        3,
+        6
+      ],
+      "reserve_LWH_m": [
+        6,
+        5,
+        8
+      ],
+      "operation_note": "2用1備",
+      "zone": "F",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "F04",
+      "name": "生物濾床",
+      "quantity": 1,
+      "body_LWH_m": [
+        20,
+        14,
+        3
+      ],
+      "reserve_LWH_m": [
+        24,
+        17,
+        4.5
+      ],
+      "operation_note": "1區",
+      "zone": "F",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "G02",
+      "name": "UPS及緊急電源",
+      "quantity": 1,
+      "body_LWH_m": [
+        2.5,
+        1.5,
+        2.2
+      ],
+      "reserve_LWH_m": [
+        5,
+        3.5,
+        3.5
+      ],
+      "operation_note": "1式",
+      "zone": "D",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "G03",
+      "name": "空壓及清洗公用系統",
+      "quantity": 1,
+      "body_LWH_m": [
+        3,
+        2,
+        2.5
+      ],
+      "reserve_LWH_m": [
+        5,
+        4,
+        3.5
+      ],
+      "operation_note": "1式",
+      "zone": "D",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "H01",
+      "name": "升壓變壓器",
+      "quantity": 2,
+      "body_LWH_m": [
+        3,
+        2.5,
+        3
+      ],
+      "reserve_LWH_m": [
+        5,
+        4.5,
+        4.5
+      ],
+      "operation_note": "2台",
+      "zone": "D",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "H02",
+      "name": "高低壓配電、保護及計量",
+      "quantity": 1,
+      "body_LWH_m": [
+        12,
+        2,
+        2.5
+      ],
+      "reserve_LWH_m": [
+        15,
+        5,
+        3.5
+      ],
+      "operation_note": "1式",
+      "zone": "D",
+      "size_basis": "工程估算"
+    },
+    {
+      "tag": "H03",
+      "name": "SCADA及PLC",
+      "quantity": 1,
+      "body_LWH_m": [
+        4,
+        0.8,
+        2.2
+      ],
+      "reserve_LWH_m": [
+        6,
+        3,
+        3
+      ],
+      "operation_note": "1式",
+      "zone": "D",
+      "size_basis": "工程估算"
+    }
+  ],
+  "integrated": [
+    {
+      "tag": "B02",
+      "name": "高扭矩攪拌",
+      "quantity": 19,
+      "body_LWH_m": [
+        2,
+        1.5,
+        1.5
+      ],
+      "reserve_LWH_m": [
+        4,
+        4,
+        5
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    },
+    {
+      "tag": "B03",
+      "name": "槽體保溫及加熱",
+      "quantity": 19,
+      "body_LWH_m": [
+        11.3,
+        11.3,
+        13.3
+      ],
+      "reserve_LWH_m": [
+        15,
+        15,
+        17
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    },
+    {
+      "tag": "B04",
+      "name": "進出料及隔離模組",
+      "quantity": 19,
+      "body_LWH_m": [
+        2.2,
+        1.2,
+        1.8
+      ],
+      "reserve_LWH_m": [
+        3.5,
+        2.5,
+        2.5
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    },
+    {
+      "tag": "B08",
+      "name": "正負壓保護及監測",
+      "quantity": 19,
+      "body_LWH_m": [
+        1.2,
+        1.2,
+        1.5
+      ],
+      "reserve_LWH_m": [
+        2,
+        2,
+        2.5
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    },
+    {
+      "tag": "C06",
+      "name": "冷凝水卻水器",
+      "quantity": 1,
+      "body_LWH_m": [
+        0.8,
+        0.8,
+        1.5
+      ],
+      "reserve_LWH_m": [
+        2,
+        2,
+        2.5
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    },
+    {
+      "tag": "D02",
+      "name": "缸套水熱回收",
+      "quantity": 4,
+      "body_LWH_m": [
+        2.5,
+        1.5,
+        2
+      ],
+      "reserve_LWH_m": [
+        4,
+        3,
+        3
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    },
+    {
+      "tag": "D03",
+      "name": "排煙熱交換器",
+      "quantity": 4,
+      "body_LWH_m": [
+        3.5,
+        1.6,
+        2.5
+      ],
+      "reserve_LWH_m": [
+        5.5,
+        3,
+        4
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    },
+    {
+      "tag": "D06",
+      "name": "鍋爐燃氣支線",
+      "quantity": 1,
+      "body_LWH_m": [
+        3,
+        2,
+        2
+      ],
+      "reserve_LWH_m": [
+        5,
+        4,
+        3
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    },
+    {
+      "tag": "G01",
+      "name": "消防及氣體洩漏偵測",
+      "quantity": 1,
+      "body_LWH_m": [
+        2,
+        0.8,
+        2
+      ],
+      "reserve_LWH_m": [
+        4,
+        3,
+        3
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    },
+    {
+      "tag": "H04",
+      "name": "全廠製程管線及閥件",
+      "quantity": 1,
+      "body_LWH_m": [
+        null,
+        null,
+        null
+      ],
+      "reserve_LWH_m": [
+        null,
+        null,
+        null
+      ],
+      "status": "併入其他設備；不另計占地，未獨立建模"
+    }
+  ],
+  "non_equipment": [
+    "I01 土建",
+    "J01 試車驗證",
+    "K01 設計監造",
+    "L01 預備金"
+  ],
+  "standalone_quantity": 98,
+  "reserve_total_m2": 9357.5,
+  "notes": [
+    "所有尺寸均為概念/工程估算或市售參考，不等同核定 GA",
+    "數量及外型依設備清單；少數運轉配置文字作為顯示簡述，備援以原表為準",
+    "整合設備保留尺寸與數量但未獨立建模"
+  ]
+}

@@ -1,0 +1,2562 @@
+{
+  "version": "1.6",
+  "date": "2026-12-07",
+  "basis": {
+    "layout": "全廠工程及財務規劃 ModeB 第6頁（概念配置）；第7頁（設備數量）",
+    "equipment": "設備清單_外型尺寸與功能性：設備清單、用地分區、尺寸與用地複核",
+    "background": "沿用 V1.5 中原 C04 V1.4 既有廠區網格；未地理定位",
+    "source_v15_blob": "1c71be08fd66a8bd385a93d5fb64c0c2a794b946"
+  },
+  "coordinate_system": {
+    "units": "m",
+    "axis": "X east/right, Z model south/down, Y up; not georeferenced",
+    "origin_world_xz": [
+      -277.26177978515625,
+      -174.40660095214844
+    ]
+  },
+  "envelope": {
+    "x": 0,
+    "z": 0,
+    "w": 140,
+    "d": 100
+  },
+  "zones": [
+    {
+      "id": "A",
+      "name": "暫存及輸送",
+      "x": 0,
+      "z": 0,
+      "w": 32,
+      "d": 28,
+      "color": "#ded6b9",
+      "area_m2": 896
+    },
+    {
+      "id": "E",
+      "name": "沼渣脫水及乾燥",
+      "x": 0,
+      "z": 28,
+      "w": 32,
+      "d": 36,
+      "color": "#c9dce5",
+      "area_m2": 1152
+    },
+    {
+      "id": "F",
+      "name": "沼液及除臭",
+      "x": 0,
+      "z": 64,
+      "w": 32,
+      "d": 30,
+      "color": "#d6e1c3",
+      "area_m2": 960
+    },
+    {
+      "id": "B-main",
+      "name": "厭氧槽主區",
+      "x": 38,
+      "z": 0,
+      "w": 75,
+      "d": 60,
+      "color": "#b6ded4",
+      "area_m2": 4500
+    },
+    {
+      "id": "B-aux",
+      "name": "厭氧槽附屬區",
+      "x": 113,
+      "z": 0,
+      "w": 21,
+      "d": 22,
+      "color": "#c0d9d2",
+      "area_m2": 462
+    },
+    {
+      "id": "C-treatment",
+      "name": "沼氣純化",
+      "x": 113,
+      "z": 22,
+      "w": 21,
+      "d": 24,
+      "color": "#c7d7e8",
+      "area_m2": 504
+    },
+    {
+      "id": "C-flare",
+      "name": "火炬概念預留",
+      "x": 117,
+      "z": 47,
+      "w": 12,
+      "d": 12,
+      "color": "#f2d7c1",
+      "area_m2": 144
+    },
+    {
+      "id": "C-storage",
+      "name": "雙膜儲氣櫃",
+      "x": 38,
+      "z": 66,
+      "w": 56,
+      "d": 26,
+      "color": "#ead6a6",
+      "area_m2": 1456
+    },
+    {
+      "id": "D",
+      "name": "CHP及電力",
+      "x": 94,
+      "z": 66,
+      "w": 40,
+      "d": 28,
+      "color": "#d9cce3",
+      "area_m2": 1120
+    }
+  ],
+  "roads": [
+    {
+      "id": "west",
+      "name": "西側服務道路",
+      "x": 32,
+      "z": 0,
+      "w": 6,
+      "d": 94
+    },
+    {
+      "id": "middle",
+      "name": "中部橫向道路",
+      "x": 38,
+      "z": 60,
+      "w": 102,
+      "d": 6
+    },
+    {
+      "id": "east-north",
+      "name": "東側北段道路",
+      "x": 134,
+      "z": 0,
+      "w": 6,
+      "d": 60
+    },
+    {
+      "id": "east-south",
+      "name": "東側南段道路",
+      "x": 134,
+      "z": 66,
+      "w": 6,
+      "d": 28
+    },
+    {
+      "id": "south",
+      "name": "南側服務道路",
+      "x": 0,
+      "z": 94,
+      "w": 140,
+      "d": 6
+    }
+  ],
+  "external_access": {
+    "id": "external",
+    "name": "既有概念接線",
+    "x": 140,
+    "z": 42,
+    "w": 42.31854,
+    "d": 6
+  },
+  "placements": [
+    {
+      "id": "A01-1",
+      "tag": "A01",
+      "number": 1,
+      "name": "酒糟密閉料倉",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 0.25,
+        "z": 0.25,
+        "w": 8,
+        "d": 10,
+        "height_allowance_m": 9
+      },
+      "body": {
+        "x": 1.25,
+        "z": 1.25,
+        "w": 6,
+        "d": 8,
+        "h": 6.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A01-2",
+      "tag": "A01",
+      "number": 2,
+      "name": "酒糟密閉料倉",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 0.25,
+        "z": 10.75,
+        "w": 8,
+        "d": 10,
+        "height_allowance_m": 9
+      },
+      "body": {
+        "x": 1.25,
+        "z": 11.75,
+        "w": 6,
+        "d": 8,
+        "h": 6.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A01-3",
+      "tag": "A01",
+      "number": 3,
+      "name": "酒糟密閉料倉",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 8.75,
+        "z": 0.25,
+        "w": 10,
+        "d": 8,
+        "height_allowance_m": 9
+      },
+      "body": {
+        "x": 9.75,
+        "z": 1.25,
+        "w": 8,
+        "d": 6,
+        "h": 6.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A06-1",
+      "tag": "A06",
+      "number": 1,
+      "name": "調濕混料緩衝槽",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 19.25,
+        "z": 0.25,
+        "w": 7,
+        "d": 7,
+        "height_allowance_m": 8
+      },
+      "body": {
+        "x": 20.25,
+        "z": 1.25,
+        "w": 5,
+        "d": 5,
+        "h": 6
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A06-2",
+      "tag": "A06",
+      "number": 2,
+      "name": "調濕混料緩衝槽",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 19.25,
+        "z": 7.75,
+        "w": 7,
+        "d": 7,
+        "height_allowance_m": 8
+      },
+      "body": {
+        "x": 20.25,
+        "z": 8.75,
+        "w": 5,
+        "d": 5,
+        "h": 6
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A06-3",
+      "tag": "A06",
+      "number": 3,
+      "name": "調濕混料緩衝槽",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 8.75,
+        "z": 8.75,
+        "w": 7,
+        "d": 7,
+        "height_allowance_m": 8
+      },
+      "body": {
+        "x": 9.75,
+        "z": 9.75,
+        "w": 5,
+        "d": 5,
+        "h": 6
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A03-1",
+      "tag": "A03",
+      "number": 1,
+      "name": "收受料斗",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 26.75,
+        "z": 0.25,
+        "w": 5,
+        "d": 7,
+        "height_allowance_m": 5
+      },
+      "body": {
+        "x": 27.75,
+        "z": 1.25,
+        "w": 3,
+        "d": 5,
+        "h": 3.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A03-2",
+      "tag": "A03",
+      "number": 2,
+      "name": "收受料斗",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 26.75,
+        "z": 7.75,
+        "w": 5,
+        "d": 7,
+        "height_allowance_m": 5
+      },
+      "body": {
+        "x": 27.75,
+        "z": 8.75,
+        "w": 3,
+        "d": 5,
+        "h": 3.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A02-1",
+      "tag": "A02",
+      "number": 1,
+      "name": "污泥暫存槽",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 0.25,
+        "z": 21.25,
+        "w": 5,
+        "d": 5,
+        "height_allowance_m": 5.5
+      },
+      "body": {
+        "x": 1.25,
+        "z": 22.25,
+        "w": 3,
+        "d": 3,
+        "h": 4
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A07-1",
+      "tag": "A07",
+      "number": 1,
+      "name": "高固形物輸送泵",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 5.75,
+        "z": 21.25,
+        "w": 7,
+        "d": 3,
+        "height_allowance_m": 2.8
+      },
+      "body": {
+        "x": 7.25,
+        "z": 22.15,
+        "w": 4,
+        "d": 1.2,
+        "h": 1.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A07-2",
+      "tag": "A07",
+      "number": 2,
+      "name": "高固形物輸送泵",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 5.75,
+        "z": 24.75,
+        "w": 7,
+        "d": 3,
+        "height_allowance_m": 2.8
+      },
+      "body": {
+        "x": 7.25,
+        "z": 25.65,
+        "w": 4,
+        "d": 1.2,
+        "h": 1.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A07-3",
+      "tag": "A07",
+      "number": 3,
+      "name": "高固形物輸送泵",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 8.75,
+        "z": 16.25,
+        "w": 7,
+        "d": 3,
+        "height_allowance_m": 2.8
+      },
+      "body": {
+        "x": 10.25,
+        "z": 17.15,
+        "w": 4,
+        "d": 1.2,
+        "h": 1.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A04-1",
+      "tag": "A04",
+      "number": 1,
+      "name": "螺旋輸送機",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 16.25,
+        "z": 8.75,
+        "w": 2,
+        "d": 10,
+        "height_allowance_m": 2.5
+      },
+      "body": {
+        "x": 16.8,
+        "z": 9.75,
+        "w": 0.9,
+        "d": 8,
+        "h": 1.3
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A04-2",
+      "tag": "A04",
+      "number": 2,
+      "name": "螺旋輸送機",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 18.75,
+        "z": 15.25,
+        "w": 2,
+        "d": 10,
+        "height_allowance_m": 2.5
+      },
+      "body": {
+        "x": 19.3,
+        "z": 16.25,
+        "w": 0.9,
+        "d": 8,
+        "h": 1.3
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A04-3",
+      "tag": "A04",
+      "number": 3,
+      "name": "螺旋輸送機",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 13.25,
+        "z": 25.75,
+        "w": 10,
+        "d": 2,
+        "height_allowance_m": 2.5
+      },
+      "body": {
+        "x": 14.25,
+        "z": 26.3,
+        "w": 8,
+        "d": 0.9,
+        "h": 1.3
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A04-4",
+      "tag": "A04",
+      "number": 4,
+      "name": "螺旋輸送機",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 21.25,
+        "z": 15.25,
+        "w": 2,
+        "d": 10,
+        "height_allowance_m": 2.5
+      },
+      "body": {
+        "x": 21.8,
+        "z": 16.25,
+        "w": 0.9,
+        "d": 8,
+        "h": 1.3
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A05-1",
+      "tag": "A05",
+      "number": 1,
+      "name": "定量供料系統",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 13.25,
+        "z": 19.75,
+        "w": 4.5,
+        "d": 3.5,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 14,
+        "z": 20.5,
+        "w": 3,
+        "d": 2,
+        "h": 2.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A05-2",
+      "tag": "A05",
+      "number": 2,
+      "name": "定量供料系統",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 23.75,
+        "z": 15.25,
+        "w": 4.5,
+        "d": 3.5,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 24.5,
+        "z": 16,
+        "w": 3,
+        "d": 2,
+        "h": 2.5
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A08-1",
+      "tag": "A08",
+      "number": 1,
+      "name": "回流液泵",
+      "zone": "A",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 28.75,
+        "z": 15.25,
+        "w": 2,
+        "d": 4,
+        "height_allowance_m": 2.4
+      },
+      "body": {
+        "x": 29.3,
+        "z": 16,
+        "w": 0.9,
+        "d": 2.5,
+        "h": 1.2
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "A08-2",
+      "tag": "A08",
+      "number": 2,
+      "name": "回流液泵",
+      "zone": "A",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 23.75,
+        "z": 19.25,
+        "w": 4,
+        "d": 2,
+        "height_allowance_m": 2.4
+      },
+      "body": {
+        "x": 24.5,
+        "z": 19.8,
+        "w": 2.5,
+        "d": 0.9,
+        "h": 1.2
+      },
+      "color": "#aa9571"
+    },
+    {
+      "id": "E05-1",
+      "tag": "E05",
+      "number": 1,
+      "name": "沼渣儲存區",
+      "zone": "E",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 0.5,
+        "z": 28.5,
+        "w": 24,
+        "d": 18,
+        "height_allowance_m": 7
+      },
+      "body": {
+        "x": 2.5,
+        "z": 30,
+        "w": 20,
+        "d": 15,
+        "h": 5
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E03-1",
+      "tag": "E03",
+      "number": 1,
+      "name": "低溫乾燥機",
+      "zone": "E",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 25.5,
+        "z": 28.5,
+        "w": 6,
+        "d": 20,
+        "height_allowance_m": 6
+      },
+      "body": {
+        "x": 26.75,
+        "z": 30.5,
+        "w": 3.5,
+        "d": 16,
+        "h": 4.5
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E03-2",
+      "tag": "E03",
+      "number": 2,
+      "name": "低溫乾燥機",
+      "zone": "E",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 0.5,
+        "z": 47.5,
+        "w": 20,
+        "d": 6,
+        "height_allowance_m": 6
+      },
+      "body": {
+        "x": 2.5,
+        "z": 48.75,
+        "w": 16,
+        "d": 3.5,
+        "h": 4.5
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E02-1",
+      "tag": "E02",
+      "number": 1,
+      "name": "臥螺離心機",
+      "zone": "E",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 0.5,
+        "z": 54.5,
+        "w": 4,
+        "d": 8,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 1.75,
+        "z": 56.45,
+        "w": 1.5,
+        "d": 4.1,
+        "h": 1.2
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E02-2",
+      "tag": "E02",
+      "number": 2,
+      "name": "臥螺離心機",
+      "zone": "E",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 5.5,
+        "z": 54.5,
+        "w": 4,
+        "d": 8,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 6.75,
+        "z": 56.45,
+        "w": 1.5,
+        "d": 4.1,
+        "h": 1.2
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E02-3",
+      "tag": "E02",
+      "number": 3,
+      "name": "臥螺離心機",
+      "zone": "E",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 10.5,
+        "z": 54.5,
+        "w": 4,
+        "d": 8,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 11.75,
+        "z": 56.45,
+        "w": 1.5,
+        "d": 4.1,
+        "h": 1.2
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E04-1",
+      "tag": "E04",
+      "number": 1,
+      "name": "沼渣輸送機",
+      "zone": "E",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 21.5,
+        "z": 49.5,
+        "w": 10,
+        "d": 2,
+        "height_allowance_m": 2.5
+      },
+      "body": {
+        "x": 22.5,
+        "z": 50.1,
+        "w": 8,
+        "d": 0.8,
+        "h": 1.2
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E04-2",
+      "tag": "E04",
+      "number": 2,
+      "name": "沼渣輸送機",
+      "zone": "E",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 21.5,
+        "z": 52.5,
+        "w": 10,
+        "d": 2,
+        "height_allowance_m": 2.5
+      },
+      "body": {
+        "x": 22.5,
+        "z": 53.1,
+        "w": 8,
+        "d": 0.8,
+        "h": 1.2
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E04-3",
+      "tag": "E04",
+      "number": 3,
+      "name": "沼渣輸送機",
+      "zone": "E",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 15.5,
+        "z": 55.5,
+        "w": 10,
+        "d": 2,
+        "height_allowance_m": 2.5
+      },
+      "body": {
+        "x": 16.5,
+        "z": 56.1,
+        "w": 8,
+        "d": 0.8,
+        "h": 1.2
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E01-1",
+      "tag": "E01",
+      "number": 1,
+      "name": "螺旋擠壓脫水機",
+      "zone": "E",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 26.5,
+        "z": 55.5,
+        "w": 5,
+        "d": 3.5,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 27.5,
+        "z": 56.5,
+        "w": 3,
+        "d": 1.5,
+        "h": 2
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E01-2",
+      "tag": "E01",
+      "number": 2,
+      "name": "螺旋擠壓脫水機",
+      "zone": "E",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 15.5,
+        "z": 58.5,
+        "w": 3.5,
+        "d": 5,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 16.5,
+        "z": 59.5,
+        "w": 1.5,
+        "d": 3,
+        "h": 2
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "E01-3",
+      "tag": "E01",
+      "number": 3,
+      "name": "螺旋擠壓脫水機",
+      "zone": "E",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 20,
+        "z": 58.5,
+        "w": 3.5,
+        "d": 5,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 21,
+        "z": 59.5,
+        "w": 1.5,
+        "d": 3,
+        "h": 2
+      },
+      "color": "#698fa8"
+    },
+    {
+      "id": "F04-1",
+      "tag": "F04",
+      "number": 1,
+      "name": "生物濾床",
+      "zone": "F",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 0.25,
+        "z": 64.25,
+        "w": 17,
+        "d": 24,
+        "height_allowance_m": 4.5
+      },
+      "body": {
+        "x": 1.75,
+        "z": 66.25,
+        "w": 14,
+        "d": 20,
+        "h": 3
+      },
+      "color": "#829f66"
+    },
+    {
+      "id": "F01-1",
+      "tag": "F01",
+      "number": 1,
+      "name": "沼液調節槽",
+      "zone": "F",
+      "rotation_deg": 90,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 17.75,
+        "z": 64.25,
+        "w": 10,
+        "d": 10,
+        "height_allowance_m": 9
+      },
+      "body": {
+        "x": 18.75,
+        "z": 65.25,
+        "w": 8,
+        "d": 8,
+        "h": 7
+      },
+      "color": "#829f66"
+    },
+    {
+      "id": "F01-2",
+      "tag": "F01",
+      "number": 2,
+      "name": "沼液調節槽",
+      "zone": "F",
+      "rotation_deg": 90,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 17.75,
+        "z": 74.75,
+        "w": 10,
+        "d": 10,
+        "height_allowance_m": 9
+      },
+      "body": {
+        "x": 18.75,
+        "z": 75.75,
+        "w": 8,
+        "d": 8,
+        "h": 7
+      },
+      "color": "#829f66"
+    },
+    {
+      "id": "F03-1",
+      "tag": "F03",
+      "number": 1,
+      "name": "洗滌塔及引風機",
+      "zone": "F",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 0.25,
+        "z": 88.75,
+        "w": 6,
+        "d": 5,
+        "height_allowance_m": 8
+      },
+      "body": {
+        "x": 1.25,
+        "z": 89.75,
+        "w": 4,
+        "d": 3,
+        "h": 6
+      },
+      "color": "#829f66"
+    },
+    {
+      "id": "F03-2",
+      "tag": "F03",
+      "number": 2,
+      "name": "洗滌塔及引風機",
+      "zone": "F",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 6.75,
+        "z": 88.75,
+        "w": 6,
+        "d": 5,
+        "height_allowance_m": 8
+      },
+      "body": {
+        "x": 7.75,
+        "z": 89.75,
+        "w": 4,
+        "d": 3,
+        "h": 6
+      },
+      "color": "#829f66"
+    },
+    {
+      "id": "F03-3",
+      "tag": "F03",
+      "number": 3,
+      "name": "洗滌塔及引風機",
+      "zone": "F",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 13.25,
+        "z": 88.75,
+        "w": 6,
+        "d": 5,
+        "height_allowance_m": 8
+      },
+      "body": {
+        "x": 14.25,
+        "z": 89.75,
+        "w": 4,
+        "d": 3,
+        "h": 6
+      },
+      "color": "#829f66"
+    },
+    {
+      "id": "F02-1",
+      "tag": "F02",
+      "number": 1,
+      "name": "沼液輸送/計量泵",
+      "zone": "F",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 17.75,
+        "z": 85.25,
+        "w": 4,
+        "d": 2,
+        "height_allowance_m": 2.3
+      },
+      "body": {
+        "x": 18.5,
+        "z": 85.85,
+        "w": 2.5,
+        "d": 0.8,
+        "h": 1.2
+      },
+      "color": "#829f66"
+    },
+    {
+      "id": "F02-2",
+      "tag": "F02",
+      "number": 2,
+      "name": "沼液輸送/計量泵",
+      "zone": "F",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 19.75,
+        "z": 87.75,
+        "w": 2,
+        "d": 4,
+        "height_allowance_m": 2.3
+      },
+      "body": {
+        "x": 20.35,
+        "z": 88.5,
+        "w": 0.8,
+        "d": 2.5,
+        "h": 1.2
+      },
+      "color": "#829f66"
+    },
+    {
+      "id": "B05-1",
+      "tag": "B05",
+      "number": 1,
+      "name": "消化物緩衝槽",
+      "zone": "B-aux",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 113.5,
+        "z": 0.5,
+        "w": 10,
+        "d": 10,
+        "height_allowance_m": 10
+      },
+      "body": {
+        "x": 114.5,
+        "z": 1.5,
+        "w": 8,
+        "d": 8,
+        "h": 8
+      },
+      "color": "#7ca79f"
+    },
+    {
+      "id": "B05-2",
+      "tag": "B05",
+      "number": 2,
+      "name": "消化物緩衝槽",
+      "zone": "B-aux",
+      "rotation_deg": 90,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 113.5,
+        "z": 11.5,
+        "w": 10,
+        "d": 10,
+        "height_allowance_m": 10
+      },
+      "body": {
+        "x": 114.5,
+        "z": 12.5,
+        "w": 8,
+        "d": 8,
+        "h": 8
+      },
+      "color": "#7ca79f"
+    },
+    {
+      "id": "B07-1",
+      "tag": "B07",
+      "number": 1,
+      "name": "熱交換系統",
+      "zone": "B-aux",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 124.5,
+        "z": 0.5,
+        "w": 6,
+        "d": 4,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 125.5,
+        "z": 1.5,
+        "w": 4,
+        "d": 2,
+        "h": 2.5
+      },
+      "color": "#7ca79f"
+    },
+    {
+      "id": "B07-2",
+      "tag": "B07",
+      "number": 2,
+      "name": "熱交換系統",
+      "zone": "B-aux",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 124.5,
+        "z": 5.5,
+        "w": 6,
+        "d": 4,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 125.5,
+        "z": 6.5,
+        "w": 4,
+        "d": 2,
+        "h": 2.5
+      },
+      "color": "#7ca79f"
+    },
+    {
+      "id": "B06-1",
+      "tag": "B06",
+      "number": 1,
+      "name": "消化物輸送泵",
+      "zone": "B-aux",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 124.5,
+        "z": 10.5,
+        "w": 6.5,
+        "d": 3,
+        "height_allowance_m": 2.8
+      },
+      "body": {
+        "x": 126,
+        "z": 11.4,
+        "w": 3.5,
+        "d": 1.2,
+        "h": 1.5
+      },
+      "color": "#7ca79f"
+    },
+    {
+      "id": "B06-2",
+      "tag": "B06",
+      "number": 2,
+      "name": "消化物輸送泵",
+      "zone": "B-aux",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 124.5,
+        "z": 14.5,
+        "w": 3,
+        "d": 6.5,
+        "height_allowance_m": 2.8
+      },
+      "body": {
+        "x": 125.4,
+        "z": 16,
+        "w": 1.2,
+        "d": 3.5,
+        "h": 1.5
+      },
+      "color": "#7ca79f"
+    },
+    {
+      "id": "B06-3",
+      "tag": "B06",
+      "number": 3,
+      "name": "消化物輸送泵",
+      "zone": "B-aux",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 128.5,
+        "z": 14.5,
+        "w": 3,
+        "d": 6.5,
+        "height_allowance_m": 2.8
+      },
+      "body": {
+        "x": 129.4,
+        "z": 16,
+        "w": 1.2,
+        "d": 3.5,
+        "h": 1.5
+      },
+      "color": "#7ca79f"
+    },
+    {
+      "id": "C02-1",
+      "tag": "C02",
+      "number": 1,
+      "name": "生物粗脫硫",
+      "zone": "C-treatment",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 113.25,
+        "z": 22.25,
+        "w": 7,
+        "d": 6,
+        "height_allowance_m": 10
+      },
+      "body": {
+        "x": 114.25,
+        "z": 23.25,
+        "w": 5,
+        "d": 4,
+        "h": 8
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C02-2",
+      "tag": "C02",
+      "number": 2,
+      "name": "生物粗脫硫",
+      "zone": "C-treatment",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 120.75,
+        "z": 22.25,
+        "w": 7,
+        "d": 6,
+        "height_allowance_m": 10
+      },
+      "body": {
+        "x": 121.75,
+        "z": 23.25,
+        "w": 5,
+        "d": 4,
+        "h": 8
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C02-3",
+      "tag": "C02",
+      "number": 3,
+      "name": "生物粗脫硫",
+      "zone": "C-treatment",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 113.25,
+        "z": 28.75,
+        "w": 6,
+        "d": 7,
+        "height_allowance_m": 10
+      },
+      "body": {
+        "x": 114.25,
+        "z": 29.75,
+        "w": 4,
+        "d": 5,
+        "h": 8
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C04-1",
+      "tag": "C04",
+      "number": 1,
+      "name": "冷卻除濕",
+      "zone": "C-treatment",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 128.25,
+        "z": 22.25,
+        "w": 4.5,
+        "d": 7,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 129.25,
+        "z": 23.25,
+        "w": 2.5,
+        "d": 5,
+        "h": 2.8
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C04-2",
+      "tag": "C04",
+      "number": 2,
+      "name": "冷卻除濕",
+      "zone": "C-treatment",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 119.75,
+        "z": 28.75,
+        "w": 7,
+        "d": 4.5,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 120.75,
+        "z": 29.75,
+        "w": 5,
+        "d": 2.5,
+        "h": 2.8
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C04-3",
+      "tag": "C04",
+      "number": 3,
+      "name": "冷卻除濕",
+      "zone": "C-treatment",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 127.25,
+        "z": 29.75,
+        "w": 4.5,
+        "d": 7,
+        "height_allowance_m": 4
+      },
+      "body": {
+        "x": 128.25,
+        "z": 30.75,
+        "w": 2.5,
+        "d": 5,
+        "h": 2.8
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C03-1",
+      "tag": "C03",
+      "number": 1,
+      "name": "精脫硫塔",
+      "zone": "C-treatment",
+      "rotation_deg": 90,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 119.75,
+        "z": 33.75,
+        "w": 5,
+        "d": 5,
+        "height_allowance_m": 8
+      },
+      "body": {
+        "x": 120.75,
+        "z": 34.75,
+        "w": 3,
+        "d": 3,
+        "h": 5.5
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C03-2",
+      "tag": "C03",
+      "number": 2,
+      "name": "精脫硫塔",
+      "zone": "C-treatment",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 113.25,
+        "z": 36.25,
+        "w": 5,
+        "d": 5,
+        "height_allowance_m": 8
+      },
+      "body": {
+        "x": 114.25,
+        "z": 37.25,
+        "w": 3,
+        "d": 3,
+        "h": 5.5
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C03-3",
+      "tag": "C03",
+      "number": 3,
+      "name": "精脫硫塔",
+      "zone": "C-treatment",
+      "rotation_deg": 90,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 118.75,
+        "z": 39.25,
+        "w": 5,
+        "d": 5,
+        "height_allowance_m": 8
+      },
+      "body": {
+        "x": 119.75,
+        "z": 40.25,
+        "w": 3,
+        "d": 3,
+        "h": 5.5
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C05-1",
+      "tag": "C05",
+      "number": 1,
+      "name": "沼氣增壓風機",
+      "zone": "C-treatment",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 113.25,
+        "z": 41.75,
+        "w": 5,
+        "d": 3,
+        "height_allowance_m": 3
+      },
+      "body": {
+        "x": 114.25,
+        "z": 42.45,
+        "w": 3,
+        "d": 1.6,
+        "h": 2
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C05-2",
+      "tag": "C05",
+      "number": 2,
+      "name": "沼氣增壓風機",
+      "zone": "C-treatment",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 124.25,
+        "z": 39.25,
+        "w": 3,
+        "d": 5,
+        "height_allowance_m": 3
+      },
+      "body": {
+        "x": 124.95,
+        "z": 40.25,
+        "w": 1.6,
+        "d": 3,
+        "h": 2
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C05-3",
+      "tag": "C05",
+      "number": 3,
+      "name": "沼氣增壓風機",
+      "zone": "C-treatment",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 127.75,
+        "z": 37.25,
+        "w": 5,
+        "d": 3,
+        "height_allowance_m": 3
+      },
+      "body": {
+        "x": 128.75,
+        "z": 37.95,
+        "w": 3,
+        "d": 1.6,
+        "h": 2
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "C08-1",
+      "tag": "C08",
+      "number": 1,
+      "name": "氣體分析與流量計",
+      "zone": "C-treatment",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 127.75,
+        "z": 40.75,
+        "w": 2,
+        "d": 2.5,
+        "height_allowance_m": 2.5
+      },
+      "body": {
+        "x": 128.35,
+        "z": 41.25,
+        "w": 0.8,
+        "d": 1.5,
+        "h": 2
+      },
+      "color": "#668cac"
+    },
+    {
+      "id": "D01-2",
+      "tag": "D01",
+      "number": 2,
+      "name": "沼氣發電機組",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 94.5,
+        "z": 66.5,
+        "w": 5.5,
+        "d": 17,
+        "height_allowance_m": 7
+      },
+      "body": {
+        "x": 96,
+        "z": 68.9,
+        "w": 2.5,
+        "d": 12.2,
+        "h": 5.3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "H02-1",
+      "tag": "H02",
+      "number": 1,
+      "name": "高低壓配電、保護及計量",
+      "zone": "D",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 94.5,
+        "z": 84.5,
+        "w": 15,
+        "d": 5,
+        "height_allowance_m": 3.5
+      },
+      "body": {
+        "x": 96,
+        "z": 86,
+        "w": 12,
+        "d": 2,
+        "h": 2.5
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "D01-4",
+      "tag": "D01",
+      "number": 4,
+      "name": "沼氣發電機組",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 101,
+        "z": 66.5,
+        "w": 5.5,
+        "d": 17,
+        "height_allowance_m": 7
+      },
+      "body": {
+        "x": 102.5,
+        "z": 68.9,
+        "w": 2.5,
+        "d": 12.2,
+        "h": 5.3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "D01-3",
+      "tag": "D01",
+      "number": 3,
+      "name": "沼氣發電機組",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 107.5,
+        "z": 66.5,
+        "w": 5.5,
+        "d": 17,
+        "height_allowance_m": 7
+      },
+      "body": {
+        "x": 109,
+        "z": 68.9,
+        "w": 2.5,
+        "d": 12.2,
+        "h": 5.3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "D01-1",
+      "tag": "D01",
+      "number": 1,
+      "name": "沼氣發電機組",
+      "zone": "D",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 114,
+        "z": 66.5,
+        "w": 17,
+        "d": 5.5,
+        "height_allowance_m": 7
+      },
+      "body": {
+        "x": 116.4,
+        "z": 68,
+        "w": 12.2,
+        "d": 2.5,
+        "h": 5.3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "D05-2",
+      "tag": "D05",
+      "number": 2,
+      "name": "熱水緩衝槽",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 110.5,
+        "z": 84.5,
+        "w": 6,
+        "d": 6,
+        "height_allowance_m": 7
+      },
+      "body": {
+        "x": 111.5,
+        "z": 85.5,
+        "w": 4,
+        "d": 4,
+        "h": 5
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "D04-3",
+      "tag": "D04",
+      "number": 3,
+      "name": "緊急散熱裝置",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 114,
+        "z": 73,
+        "w": 4.5,
+        "d": 7,
+        "height_allowance_m": 4.5
+      },
+      "body": {
+        "x": 115,
+        "z": 74,
+        "w": 2.5,
+        "d": 5,
+        "h": 3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "D04-2",
+      "tag": "D04",
+      "number": 2,
+      "name": "緊急散熱裝置",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 117.5,
+        "z": 81,
+        "w": 4.5,
+        "d": 7,
+        "height_allowance_m": 4.5
+      },
+      "body": {
+        "x": 118.5,
+        "z": 82,
+        "w": 2.5,
+        "d": 5,
+        "h": 3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "H01-2",
+      "tag": "H01",
+      "number": 2,
+      "name": "升壓變壓器",
+      "zone": "D",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 117.5,
+        "z": 89,
+        "w": 5,
+        "d": 4.5,
+        "height_allowance_m": 4.5
+      },
+      "body": {
+        "x": 118.5,
+        "z": 90,
+        "w": 3,
+        "d": 2.5,
+        "h": 3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "D04-4",
+      "tag": "D04",
+      "number": 4,
+      "name": "緊急散熱裝置",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 119.5,
+        "z": 73,
+        "w": 4.5,
+        "d": 7,
+        "height_allowance_m": 4.5
+      },
+      "body": {
+        "x": 120.5,
+        "z": 74,
+        "w": 2.5,
+        "d": 5,
+        "h": 3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "D05-1",
+      "tag": "D05",
+      "number": 1,
+      "name": "熱水緩衝槽",
+      "zone": "D",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 123,
+        "z": 81,
+        "w": 6,
+        "d": 6,
+        "height_allowance_m": 7
+      },
+      "body": {
+        "x": 124,
+        "z": 82,
+        "w": 4,
+        "d": 4,
+        "h": 5
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "D04-1",
+      "tag": "D04",
+      "number": 1,
+      "name": "緊急散熱裝置",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 125,
+        "z": 73,
+        "w": 4.5,
+        "d": 7,
+        "height_allowance_m": 4.5
+      },
+      "body": {
+        "x": 126,
+        "z": 74,
+        "w": 2.5,
+        "d": 5,
+        "h": 3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "H01-1",
+      "tag": "H01",
+      "number": 1,
+      "name": "升壓變壓器",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 123.5,
+        "z": 88,
+        "w": 4.5,
+        "d": 5,
+        "height_allowance_m": 4.5
+      },
+      "body": {
+        "x": 124.5,
+        "z": 89,
+        "w": 2.5,
+        "d": 3,
+        "h": 3
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "H03-1",
+      "tag": "H03",
+      "number": 1,
+      "name": "SCADA及PLC",
+      "zone": "D",
+      "rotation_deg": 0,
+      "shape": "box",
+      "reserve": {
+        "x": 94.5,
+        "z": 90.5,
+        "w": 6,
+        "d": 3,
+        "height_allowance_m": 3
+      },
+      "body": {
+        "x": 95.5,
+        "z": 91.6,
+        "w": 4,
+        "d": 0.8,
+        "h": 2.2
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "G03-1",
+      "tag": "G03",
+      "number": 1,
+      "name": "空壓及清洗公用系統",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 129,
+        "z": 88,
+        "w": 4,
+        "d": 5,
+        "height_allowance_m": 3.5
+      },
+      "body": {
+        "x": 130,
+        "z": 89,
+        "w": 2,
+        "d": 3,
+        "h": 2.5
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "G02-1",
+      "tag": "G02",
+      "number": 1,
+      "name": "UPS及緊急電源",
+      "zone": "D",
+      "rotation_deg": 90,
+      "shape": "box",
+      "reserve": {
+        "x": 130,
+        "z": 81,
+        "w": 3.5,
+        "d": 5,
+        "height_allowance_m": 3.5
+      },
+      "body": {
+        "x": 131,
+        "z": 82.25,
+        "w": 1.5,
+        "d": 2.5,
+        "h": 2.2
+      },
+      "color": "#8e799e"
+    },
+    {
+      "id": "C01-1",
+      "tag": "C01",
+      "number": 1,
+      "name": "雙膜式儲氣櫃",
+      "zone": "C-storage",
+      "rotation_deg": 0,
+      "shape": "dome",
+      "reserve": {
+        "x": 38,
+        "z": 66,
+        "w": 26,
+        "d": 26,
+        "height_allowance_m": 19
+      },
+      "body": {
+        "x": 40,
+        "z": 68,
+        "w": 22,
+        "d": 22,
+        "h": 17
+      },
+      "color": "#e0b660"
+    },
+    {
+      "id": "C01-2",
+      "tag": "C01",
+      "number": 2,
+      "name": "雙膜式儲氣櫃",
+      "zone": "C-storage",
+      "rotation_deg": 0,
+      "shape": "dome",
+      "reserve": {
+        "x": 68,
+        "z": 66,
+        "w": 26,
+        "d": 26,
+        "height_allowance_m": 19
+      },
+      "body": {
+        "x": 70,
+        "z": 68,
+        "w": 22,
+        "d": 22,
+        "h": 17
+      },
+      "color": "#e0b660"
+    },
+    {
+      "id": "C07-1",
+      "tag": "C07",
+      "number": 1,
+      "name": "緊急火炬",
+      "zone": "C-flare",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 119,
+        "z": 49,
+        "w": 8,
+        "d": 8,
+        "height_allowance_m": 10
+      },
+      "body": {
+        "x": 122.205,
+        "z": 52.205,
+        "w": 1.59,
+        "d": 1.59,
+        "h": 8
+      },
+      "color": "#ad6352"
+    },
+    {
+      "id": "B01-1",
+      "tag": "B01",
+      "number": 1,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 38,
+        "z": 0,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 40,
+        "z": 2,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-2",
+      "tag": "B01",
+      "number": 2,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 53,
+        "z": 0,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 55,
+        "z": 2,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-3",
+      "tag": "B01",
+      "number": 3,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 68,
+        "z": 0,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 70,
+        "z": 2,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-4",
+      "tag": "B01",
+      "number": 4,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 83,
+        "z": 0,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 85,
+        "z": 2,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-5",
+      "tag": "B01",
+      "number": 5,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 98,
+        "z": 0,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 100,
+        "z": 2,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-6",
+      "tag": "B01",
+      "number": 6,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 38,
+        "z": 15,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 40,
+        "z": 17,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-7",
+      "tag": "B01",
+      "number": 7,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 53,
+        "z": 15,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 55,
+        "z": 17,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-8",
+      "tag": "B01",
+      "number": 8,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 68,
+        "z": 15,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 70,
+        "z": 17,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-9",
+      "tag": "B01",
+      "number": 9,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 83,
+        "z": 15,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 85,
+        "z": 17,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-10",
+      "tag": "B01",
+      "number": 10,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 98,
+        "z": 15,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 100,
+        "z": 17,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-11",
+      "tag": "B01",
+      "number": 11,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 38,
+        "z": 30,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 40,
+        "z": 32,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-12",
+      "tag": "B01",
+      "number": 12,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 53,
+        "z": 30,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 55,
+        "z": 32,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-13",
+      "tag": "B01",
+      "number": 13,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 68,
+        "z": 30,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 70,
+        "z": 32,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-14",
+      "tag": "B01",
+      "number": 14,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 83,
+        "z": 30,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 85,
+        "z": 32,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-15",
+      "tag": "B01",
+      "number": 15,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 98,
+        "z": 30,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 100,
+        "z": 32,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-16",
+      "tag": "B01",
+      "number": 16,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 38,
+        "z": 45,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 40,
+        "z": 47,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-17",
+      "tag": "B01",
+      "number": 17,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 53,
+        "z": 45,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 55,
+        "z": 47,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-18",
+      "tag": "B01",
+      "number": 18,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 68,
+        "z": 45,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 70,
+        "z": 47,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#659d93",
+      "operation": "使用"
+    },
+    {
+      "id": "B01-19",
+      "tag": "B01",
+      "number": 19,
+      "name": "高固形物厭氧槽",
+      "zone": "B-main",
+      "rotation_deg": 0,
+      "shape": "cylinder",
+      "reserve": {
+        "x": 83,
+        "z": 45,
+        "w": 15,
+        "d": 15,
+        "height_allowance_m": 17
+      },
+      "body": {
+        "x": 85,
+        "z": 47,
+        "w": 11,
+        "d": 11,
+        "h": 13
+      },
+      "color": "#c7a568",
+      "operation": "備用"
+    }
+  ],
+  "areas": {
+    "total_m2": 14000,
+    "zone_m2": 11194,
+    "road_m2": 2544,
+    "unassigned_buffer_m2": 262,
+    "equipment_reserve_m2": 9357.5,
+    "road_and_buffer_m2": 2806
+  },
+  "original_areas_m2": {
+    "A": 1000,
+    "B": 5100,
+    "E": 1600,
+    "F": 800,
+    "C": 1200,
+    "D": 900,
+    "road_buffer": 3400
+  },
+  "limits": [
+    "6m 道路為概念幾何，未驗證車輛掃掠、回轉、消防、防爆或火炬輻射",
+    "B03 併入槽體；本體依 B01 直徑11、高13，外保溫11.3×13.3未另建；需核定GA",
+    "外部接線與歷史基地重疊比例沿用 V1.5，未確認地籍、現況路權或高程",
+    "未建置管線、平台、樓梯、地下基礎、卸料回轉區及獨立消防設施；整合設備不另計面積"
+  ]
+}
