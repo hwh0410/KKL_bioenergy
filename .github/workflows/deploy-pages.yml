@@ -181,6 +181,12 @@ jobs:
           test -s data/biogas-study-v2.3.4a/issues.json
           test -s data/biogas-study-v2.3.4a/qa-plan.svg
           test -s data/biogas-study-v2.3.4a/repair-report.json
+          python3 data/biogas-study-v2.3.4b/build-model.py
+          test -s data/biogas-study-v2.3.4b/model.glb.gz
+          test -s data/biogas-study-v2.3.4b/qa.json
+          test -s data/biogas-study-v2.3.4b/issues.json
+          test -s data/biogas-study-v2.3.4b/chp-repair-report.json
+          test -s data/biogas-study-v2.3.4b/qa-plan.svg
           cp -R data _site/data
           python3 -m json.tool _site/data/existing-buildings.geojson > /dev/null
           python3 -m json.tool _site/data/roads-osm.geojson > /dev/null
