@@ -219,6 +219,35 @@ jobs:
           python3 -m json.tool _site/data/eia-p07-road-boundary-candidates-v0.9.5.geojson > /dev/null
           python3 -m json.tool _site/data/eia-p07-fountain-landscape-v0.9.6.json > /dev/null
           python3 -m json.tool _site/data/eia-p07-fountain-proximity-audit-v0.9.8.json > /dev/null
+          # Keep the complete build chain in the repository, but publish only current views.
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil, re
+          site=Path('_site')
+          data=site/'data'
+          latest=data/'biogas-study-v2.3.5'
+          allowed={'model.glb.gz','visual-data.json','qa.json','issues.json','routes.json','ports.json','layout.json','process-links.json','layout-overview.svg','underground-plan.svg','rack-plan.svg','qa-plan.svg','support-bridge-report.json'}
+          for p in data.iterdir():
+              if p!=latest:
+                  shutil.rmtree(p) if p.is_dir() else p.unlink()
+          for p in latest.iterdir():
+              if p.name not in allowed:
+                  shutil.rmtree(p) if p.is_dir() else p.unlink()
+          for name in allowed:
+              assert (latest/name).is_file(), name
+          for p in (site/'models').iterdir():
+              if p.name!='c04-massing-v1.4':
+                  shutil.rmtree(p) if p.is_dir() else p.unlink()
+          for p in (site/'plan').iterdir():
+              if p.name not in {'eia-existing-v0.9.svg','eia-expansion-v0.9.svg'}:
+                  shutil.rmtree(p) if p.is_dir() else p.unlink()
+          page=(site/'index.html').read_text()
+          select=re.search(r'<select id="mapMode"[^>]*>(.*?)</select>',page,re.S).group(1)
+          assert re.findall(r'<option value="([^"]+)"',select)==['biogasV235','c04massing']
+          for href in re.findall(r'href="(\./[^"]+)"',page.split('<script>')[0]):
+              assert (site/href[2:]).is_file(), href
+          print('Public view audit: 2 current views; historical build artifacts excluded from Pages.')
+          PY
           touch _site/.nojekyll
           find _site -type f | sort
       - name: Upload GitHub Pages artifact
