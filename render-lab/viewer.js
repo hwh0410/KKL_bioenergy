@@ -5,9 +5,10 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {qualityProfile,RenderStats} from './performance.mjs';
 const $=id=>document.getElementById(id),view=$('view'),status=$('status'),tip=$('tip');
 const rootURL='../data/biogas-study-v2.4.0/';
+const renderOptions=new URLSearchParams(location.search),geometryAudit={flatReceivers:0,meshCount:0,missingNormals:0,nearCoplanarCandidates:[]};
 const initialLayers=new Set(['roof','walls','frame','gaspipe','feedpipe','digestpipe','liquidpipe','recyclepipe','hotpipe','returnpipe','coolpipe','coolreturn','odorpipe','treatedpipe','flowarrows','pipehardware','liquidhardware','thermalhardware','odorhardware','fittingdetail','sharedrack','offset_supports','chp_nozzles']);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#dceaf5');
-let renderer,controls,model,camera,sun,raf=0,locked=null,hover=null,down=null,lastPointer=null,dirty=true,shadowOn=true;
+let renderer,controls,model,camera,sun,raf=0,locked=null,hover=null,down=null,lastPointer=null,dirty=true,shadowOn=renderOptions.get('shadow')!=='off';
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),eq=new Map(),eqMeshes=new Map(),nodeMap=new Map(),materialsOriginal=new Map();
 let groups={},allBounds,center,span,composer=null,aoPass=null,hoverFrame=0,aoFailed=false;
 let csm=null,shadowMode='full-site',shadowCoverage=null,csmCameraKey='',csmOriginalChunks=null,csmMaterials=new Set(),shadowFar=500;
@@ -18,6 +19,13 @@ const stats=new RenderStats(),worldRayBox=new THREE.Box3();const meshBounds=new 
 function redraw(){dirty=true;if(!raf&&!document.hidden&&!contextLost)raf=requestAnimationFrame(frame)}
 function setRatio(r){if(!renderer||r===activeRatio)return;activeRatio=r;renderer.setPixelRatio(r);renderer.setSize(view.clientWidth,view.clientHeight,false)}
 function motion(){if(!profile||!model)return;interaction=true;setRatio(profile.motionDpr);clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(down){motion();return}interaction=false;setRatio(profile.stillDpr);redraw()},profile.idleMs);redraw()}
+function tuneShadow(light){
+ const sc=light.shadow.camera,texel=Math.max(sc.right-sc.left,sc.top-sc.bottom)/light.shadow.mapSize.x;
+ const depth=Math.max(1,sc.far-sc.near);
+ light.shadow.bias=-Math.min(.002,Math.max(.00008,texel*.65/depth));
+ light.shadow.normalBias=Math.min(.28,Math.max(.055,texel*.85));
+ light.shadow.radius=1.5;
+}
 function fitWholeSiteShadow(){
  const box=allBounds,mid=box.getCenter(new THREE.Vector3()),extent=box.getSize(new THREE.Vector3()),radius=extent.length()/2;
  // Project all eight bounding corners into the light camera's orthogonal basis.
@@ -44,18 +52,18 @@ function updateCSM(){
  const key=[...camera.matrixWorld.elements,...camera.projectionMatrix.elements].join(',');
  if(key!==csmCameraKey){csmCameraKey=key;
  const proj=camera.projectionMatrix.elements.join(',');
- if(csm._kklProjection!==proj){csm._kklProjection=proj;csm.updateFrustums()}
+ if(csm._kklProjection!==proj){csm._kklProjection=proj;csm.updateFrustums();for(const l of csm.lights)tuneShadow(l)}
  csm.update();renderer.shadowMap.needsUpdate=true}
 }
 async function enableCSM(){
- if(csm||!shadowOn||!profile.ao||new URLSearchParams(location.search).get('shadow')==='single')return;
+ if(csm||!shadowOn||!profile.ao||renderOptions.get('shadow')!=='csm')return;
  try{
   const {CSM}=await import('three/addons/csm/CSM.js');if(!shadowOn||contextLost)return;
   csmOriginalChunks={lights_fragment_begin:THREE.ShaderChunk.lights_fragment_begin,lights_pars_begin:THREE.ShaderChunk.lights_pars_begin};
   // All cascades represent one sun. Remove the original direct light to avoid double lighting.
   csm=new CSM({camera,parent:scene,cascades:3,maxFar:shadowFar,mode:'practical',shadowMapSize:2048,shadowBias:-.000035,lightDirection:sunVector.clone().negate(),lightIntensity:sun.intensity,lightNear:1,lightFar:shadowFar*3,lightMargin:shadowFar});
   csm.fade=true;
-  for(const l of csm.lights){l.color.copy(sun.color);l.shadow.normalBias=.045;l.shadow.radius=2}
+  for(const l of csm.lights){l.color.copy(sun.color);tuneShadow(l)}
   model.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||csmMaterials.has(m))continue;csmMaterials.add(m);csm.setupMaterial(m);m.needsUpdate=true}});
   scene.remove(sun,sun.target);sun.shadow.dispose();csm.updateFrustums();csmCameraKey='';updateCSM();shadowMode='csm-3';renderer.shadowMap.needsUpdate=true;redraw()
  }catch(e){console.warn('CSM fallback',e);disableCSM();redraw()}
@@ -83,7 +91,7 @@ function showTip(id,x,y){const e=eq.get(id);if(!e){tip.hidden=true;return}tip.re
 function clear(){locked=null;hover=null;tip.hidden=true;setHighlight(null);$('selection').textContent='滑鼠移至設備查看資訊，點擊鎖定。';}
 function pick(x,y){if(!model)return null;const r=renderer.domElement.getBoundingClientRect();mouse.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);const t=performance.now(),candidates=[];for(const mesh of visibleRayMeshes){const box=meshBounds.get(mesh);if(!box||ray.ray.intersectsBox(box))candidates.push(mesh)}
  const hits=ray.intersectObjects(candidates,false);stats.recordPick(performance.now()-t,candidates.length,visibleRayMeshes.length);for(const hit of hits){let id=hit.object.userData.equipmentId;return eq.has(id)?id:null}return null}
-function fit(top=false){if(!allBounds)return;controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(top?0:span*.85,top?span*1.65:span*.82,top?.01:span*1.05));camera.near=.15;camera.far=shadowFar;camera.updateProjectionMatrix();controls.update();redraw()}
+function fit(top=false){if(!allBounds)return;controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(top?0:span*.85,top?span*1.65:span*.82,top?.01:span*1.05));camera.near=.75;camera.far=shadowFar;camera.updateProjectionMatrix();controls.update();redraw()}
 function focus(id){const e=eq.get(id);if(!e)return;locked=id;hover=id;setHighlight(id);$('selection').textContent=label(e);tip.hidden=true;const target=new THREE.Vector3(...e.target);const d=Math.max(...e.size_m)*2.8;controls.target.copy(target);camera.position.copy(target).add(new THREE.Vector3(d*.8,d*.55,d));controls.update();redraw()}
 function applyPreset(name){
  const presets={展示:new Set(['roof','walls','frame']),製程:initialLayers,校核:new Set(Object.keys(groups).filter(k=>!k.startsWith('ug_')&&k!=='roof'&&k!=='walls'&&k!=='flowarrows')),全部:new Set(Object.keys(groups))};
@@ -107,7 +115,7 @@ function updateLabelPositions(){
 function setLayers(){for(const [k,indices] of Object.entries(groups)){const on=initialLayers.has(k);for(const i of indices){const node=nodeMap.get(i);if(node)node.visible=on}const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=on;layerChecks.set(k,c);c.onchange=()=>{for(const b of presetButtons.values())b.classList.remove('active');clear();for(const i of indices){const node=nodeMap.get(i);if(node)node.visible=c.checked}refreshPickList();renderer.shadowMap.needsUpdate=true;redraw()};const names={roof:'屋頂',walls:'外牆',frame:'鋼構',gaspipe:'沼氣管線',feedpipe:'進料管線',digestpipe:'消化物管線',hotpipe:'熱水供應',returnpipe:'熱水回流',coolpipe:'冷卻水供應',coolreturn:'冷卻水回流',qaflags:'校核標記'};l.append(c,document.createTextNode(names[k]||k));$('layers').append(l)}}
 async function start(){
  if(!('DecompressionStream'in window))throw Error('瀏覽器不支援 gzip 解壓縮');
- renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});profile=qualityProfile({dpr:devicePixelRatio,maxTexture:renderer.capabilities.maxTextureSize,coarse:matchMedia('(pointer:coarse)').matches,cores:navigator.hardwareConcurrency||4,viewportPixels:view.clientWidth*view.clientHeight});activeRatio=profile.stillDpr;renderer.setPixelRatio(activeRatio);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;view.prepend(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});profile=qualityProfile({dpr:devicePixelRatio,maxTexture:renderer.capabilities.maxTextureSize,coarse:matchMedia('(pointer:coarse)').matches,cores:navigator.hardwareConcurrency||4,viewportPixels:view.clientWidth*view.clientHeight});activeRatio=profile.stillDpr;renderer.setPixelRatio(activeRatio);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;renderer.shadowMap.enabled=shadowOn;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.debug.onShaderError=(gl,program,vs,fs)=>{console.error('Shader error',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));if(csm)throw Error('CSM shader compilation failed')};renderer.shadowMap.autoUpdate=false;view.prepend(renderer.domElement);
  camera=new THREE.PerspectiveCamera(42,1,.1,5000);camera.position.set(300,250,300);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.addEventListener('change',()=>{if(model)motion();else redraw()});
  const resize=()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(composer)composer.setSize(w,h);csmCameraKey='';redraw()};new ResizeObserver(resize).observe(view);resize();
  const pmrem=new THREE.PMREMGenerator(renderer);
@@ -125,7 +133,7 @@ async function start(){
    scene.environment=pmrem.fromEquirectangular(tex).texture;tex.dispose();
  }catch(e){console.warn('Outdoor reflection fallback',e);const room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.04).texture;room.dispose()}
  scene.environmentIntensity=.72;pmrem.dispose();
- scene.add(new THREE.HemisphereLight('#d9edff','#bcb09a',.65));sun=new THREE.DirectionalLight('#fff0d2',3.4);sun.castShadow=true;scene.add(sun,sun.target);
+ scene.add(new THREE.HemisphereLight('#d9edff','#bcb09a',.65));sun=new THREE.DirectionalLight('#fff0d2',3.4);sun.castShadow=shadowOn;scene.add(sun,sun.target);$('sun').classList.toggle('active',shadowOn);
  status.textContent='下載工程模型與設備資料…';
  const [mr,dr]=await Promise.all([fetch(rootURL+'model.glb.gz'),fetch(rootURL+'visual-data.json')]);if(!mr.ok||!dr.ok)throw Error('模型或資料下載失敗 HTTP '+mr.status+'/'+dr.status);
  const data=await dr.json();engineeringData=data;for(const e of data.equipment)eq.set(e.id,e);
@@ -139,8 +147,20 @@ async function start(){
  const wholeSize=allBounds.getSize(new THREE.Vector3()),wholeDiagonal=wholeSize.length();
  const [ox,oz]=data.origin_world_xz;const plantCenter=new THREE.Vector3(ox+70,7,oz+50);
  shadowFar=Math.max(500,wholeDiagonal*4);camera.far=shadowFar;camera.updateProjectionMatrix();controls.maxDistance=wholeDiagonal*2;fitWholeSiteShadow();
- const size=profile.shadowSize;sun.shadow.mapSize.set(size,size);sun.shadow.bias=-.000035;sun.shadow.normalBias=.045;sun.shadow.radius=2;
+ const size=profile.shadowSize;sun.shadow.mapSize.set(size,size);tuneShadow(sun);
  model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isMesh)return;rayMeshes.push(o);if(o.isSkinnedMesh||o.isInstancedMesh)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(g.boundingBox)meshBounds.set(o,worldRayBox.copy(g.boundingBox).applyMatrix4(o.matrixWorld).clone())});
+ // Treat broad, thin horizontal ground/slab surfaces as receivers, not casters.
+ // Audit overlapping horizontal bounds without deleting or moving engineering geometry.
+ const flats=[];
+ for(const o of rayMeshes){
+  geometryAudit.meshCount++;if(!o.geometry.attributes.normal)geometryAudit.missingNormals++;
+  const box=meshBounds.get(o);if(!box)continue;const d=box.getSize(new THREE.Vector3());
+  if(d.x>=3&&d.z>=3&&d.y<=.15){o.castShadow=false;geometryAudit.flatReceivers++;flats.push({name:o.name||o.uuid,box})}
+ }
+ for(let i=0;i<flats.length;i++)for(let j=i+1;j<flats.length;j++){
+  const a=flats[i],b=flats[j],x=Math.min(a.box.max.x,b.box.max.x)-Math.max(a.box.min.x,b.box.min.x),z=Math.min(a.box.max.z,b.box.max.z)-Math.max(a.box.min.z,b.box.min.z);
+  if(x>.1&&z>.1&&Math.abs(a.box.max.y-b.box.max.y)<.015)geometryAudit.nearCoplanarCandidates.push({a:a.name,b:b.name,overlapBoundsM2:+(x*z).toFixed(3),topDeltaM:+Math.abs(a.box.max.y-b.box.max.y).toFixed(5)})
+ }
  setLayers();for(const name of ['展示','製程','校核','全部']){const b=document.createElement('button');b.textContent=name;b.onclick=()=>applyPreset(name);$('presets').append(b);presetButtons.set(name,b)}applyPreset('製程');refreshPickList();allBounds=new THREE.Box3().setFromObject(model);center=plantCenter;span=140;
  fit();renderer.shadowMap.needsUpdate=true;redraw();
  const select=$('equipment');function fill(){select.replaceChildren();const q=$('search').value.trim().toLowerCase();for(const e of eq.values()){if(!(e.id+' '+e.name).toLowerCase().includes(q))continue;const opt=document.createElement('option');opt.value=e.id;opt.textContent=e.id+' '+e.name;select.append(opt)}}fill();$('search').oninput=fill;$('focus').onclick=()=>focus(select.value);
@@ -151,21 +171,21 @@ async function start(){
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;status.textContent='GPU 渲染內容遺失，請重新載入或使用備援檢視器。'});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;down=null}else if(!contextLost){interaction=false;setRatio(profile.stillDpr);redraw()}});
  status.textContent='3D 已載入｜暖陽與戶外反射｜拖曳旋轉、滾輪縮放';
  // Optional AO is loaded only after the base viewer works; failure cannot block initial display.
- if(profile.ao){
+ if(profile.ao&&renderOptions.get('ao')!=='off'){
    try{
-     const [{EffectComposer},{RenderPass},{SSAOPass},{OutputPass}]=await Promise.all([
+     const [{EffectComposer},{RenderPass},{SSAOPass},{OutputPass},{SMAAPass}]=await Promise.all([
        import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),
-       import('three/addons/postprocessing/SSAOPass.js'),import('three/addons/postprocessing/OutputPass.js')]);
+       import('three/addons/postprocessing/SSAOPass.js'),import('three/addons/postprocessing/OutputPass.js'),import('three/addons/postprocessing/SMAAPass.js')]);
      const w=view.clientWidth,h=view.clientHeight;
      composer=new EffectComposer(renderer);composer.setPixelRatio(profile.aoDpr);composer.setSize(w,h);
      composer.addPass(new RenderPass(scene,camera));
-     aoPass=new SSAOPass(scene,camera,Math.round(w*profile.aoDpr),Math.round(h*profile.aoDpr),16);aoPass.kernelRadius=6;aoPass.minDistance=.001;aoPass.maxDistance=.06;
-     composer.addPass(aoPass);composer.addPass(new OutputPass());
-     status.textContent='3D 已載入｜暖陽、戶外反射與環境遮蔽 AO';redraw();
+     aoPass=new SSAOPass(scene,camera,Math.round(w*profile.aoDpr),Math.round(h*profile.aoDpr),16);aoPass.kernelRadius=3;aoPass.minDistance=.003;aoPass.maxDistance=.025;
+     composer.addPass(aoPass);composer.addPass(new OutputPass());composer.addPass(new SMAAPass());
+     status.textContent='3D 已載入｜全廠日照、柔和 AO 與抗鋸齒';redraw();
    }catch(e){console.warn('AO unavailable',e);if(composer)composer.dispose();composer=null;aoFailed=true;redraw()}
  }
 
- window.kklRenderDiagnostics=()=>({...stats.summary(),shadowMode,shadowCoverage,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
+ window.kklRenderDiagnostics=()=>({...stats.summary(),shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
  console.info('KKL rendering lab',window.kklRenderDiagnostics());
  // Allow initial full-site single-map rendering before optional cascade shader setup.
  requestAnimationFrame(()=>requestAnimationFrame(()=>enableCSM()));
