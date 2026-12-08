@@ -4,6 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {qualityProfile,RenderStats} from './performance.mjs';
 import {enhanceSurfaces} from './surface-style.js?v=262';
+import {enhanceTrees} from './landscape.js?v=263';
 const $=id=>document.getElementById(id),view=$('view'),status=$('status'),tip=$('tip');
 const rootURL='../data/biogas-study-v2.4.0/';
 const renderOptions=new URLSearchParams(location.search),geometryAudit={flatReceivers:0,meshCount:0,missingNormals:0,nearCoplanarCandidates:[],roofReceiversDisabled:0,groundCastersDisabled:0,roofMeshNames:[],groundMeshNames:[]};
@@ -14,6 +15,7 @@ const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),eq=new Map(),eqMeshes=
 let groups={},allBounds,center,span,composer=null,aoPass=null,hoverFrame=0,aoFailed=false;
 let csm=null,shadowMode='full-site',shadowCoverage=null,csmCameraKey='',csmOriginalChunks=null,csmMaterials=new Set(),shadowFar=500;
 const sunVector=new THREE.Vector3(100,165,80).normalize();
+let landscape=null;
 let engineeringData=null,originalGlb=null,layerChecks=new Map(),presetButtons=new Map(),labelButtons=new Map();
 let profile,interaction=false,idleTimer=0,activeRatio=0,rayMeshes=[],visibleRayMeshes=[],contextLost=false,hoverTimer=0,lastPickAt=0;
 const stats=new RenderStats(),worldRayBox=new THREE.Box3();const meshBounds=new Map();
@@ -73,6 +75,7 @@ async function enableCSM(){
 function frame(){raf=0;if(!renderer||contextLost||document.hidden||!dirty)return;dirty=false;
  const t=performance.now();let mode='basic';
  try{
+  if(landscape?.update(camera,interaction))renderer.shadowMap.needsUpdate=true;
   updateCSM();
   if(composer&&!interaction&&!down&&!aoFailed){try{composer.render();mode='ao'}catch(e){console.warn('AO fallback',e);aoFailed=true;for(const p of composer.passes)p.dispose?.();composer.dispose();composer=null;status.textContent='3D 已載入｜基本日照陰影（AO 已停用）';renderer.setRenderTarget(null);renderer.render(scene,camera)}}
   else{renderer.setRenderTarget(null);renderer.render(scene,camera)}
@@ -180,6 +183,7 @@ async function start(){
  }
  // Visual-only material pass; original GLB buffer remains the download source.
  const styleAudit=renderOptions.get('materials')==='original'?{disabled:true}:enhanceSurfaces({THREE,renderer,meshes:rayMeshes,bounds:meshBounds,sourceMaterials:gltf.parser.json.materials||[]});
+ if(renderOptions.get('trees')!=='original'){try{landscape=enhanceTrees({THREE,model,meshes:rayMeshes,bounds:meshBounds});}catch(e){console.warn('Landscape enhancement skipped',e)}}
  setLayers();for(const name of ['展示','製程','校核','全部']){const b=document.createElement('button');b.textContent=name;b.onclick=()=>applyPreset(name);$('presets').append(b);presetButtons.set(name,b)}applyPreset('製程');refreshPickList();allBounds=new THREE.Box3().setFromObject(model);center=plantCenter;span=140;
  fit();renderer.shadowMap.needsUpdate=true;redraw();
  const select=$('equipment');function fill(){select.replaceChildren();const q=$('search').value.trim().toLowerCase();for(const e of eq.values()){if(!(e.id+' '+e.name).toLowerCase().includes(q))continue;const opt=document.createElement('option');opt.value=e.id;opt.textContent=e.id+' '+e.name;select.append(opt)}}fill();$('search').oninput=fill;$('focus').onclick=()=>focus(select.value);
@@ -188,7 +192,7 @@ async function start(){
  canvas.addEventListener('pointerleave',()=>{cancelHover();if(!locked){hover=null;tip.hidden=true;setHighlight(null)}});canvas.addEventListener('pointercancel',()=>{down=null;cancelHover();if(!locked)clear();motion()});window.addEventListener('pointerup',()=>{if(down){down=null;motion()}});window.addEventListener('blur',()=>{down=null;cancelHover();if(!locked)clear();motion()});
  canvas.addEventListener('pointerup',e=>{const p=down;down=null;motion();if(!p||p.button!==0||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)return;const id=pick(e.clientX,e.clientY);if(!id){clear();return}locked=id;hover=id;setHighlight(id);$('selection').textContent=label(eq.get(id));showTip(id,e.clientX,e.clientY)});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;status.textContent='GPU 渲染內容遺失，請重新載入或使用備援檢視器。'});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;down=null}else if(!contextLost){interaction=false;setRatio(profile.stillDpr);redraw()}});
- status.textContent='V2.6.2｜全廠日照・地坪與設備材質・AO 關閉';
+ status.textContent='V2.6.3｜全廠日照・自然植栽・AO 關閉';
  // Optional AO is loaded only after the base viewer works; failure cannot block initial display.
  if(profile.ao&&renderOptions.get('ao')==='on'){
    try{
@@ -200,11 +204,11 @@ async function start(){
      composer.addPass(new RenderPass(scene,camera));
      aoPass=new SSAOPass(scene,camera,Math.round(w*profile.aoDpr),Math.round(h*profile.aoDpr),16);aoPass.kernelRadius=3;aoPass.minDistance=.003;aoPass.maxDistance=.025;
      composer.addPass(aoPass);composer.addPass(new OutputPass());composer.addPass(new SMAAPass());
-     status.textContent='V2.6.2｜全廠日照・AO 測試模式';redraw();
+     status.textContent='V2.6.3｜全廠日照・AO 測試模式';redraw();
    }catch(e){console.warn('AO unavailable',e);if(composer)composer.dispose();composer=null;aoFailed=true;redraw()}
  }
 
- window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.2',styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
+ window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.3',landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
  console.info('KKL rendering lab',window.kklRenderDiagnostics());
  // Allow initial full-site single-map rendering before optional cascade shader setup.
  requestAnimationFrame(()=>requestAnimationFrame(()=>enableCSM()));
