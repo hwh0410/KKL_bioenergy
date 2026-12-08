@@ -5,7 +5,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {qualityProfile,RenderStats} from './performance.mjs';
 const $=id=>document.getElementById(id),view=$('view'),status=$('status'),tip=$('tip');
 const rootURL='../data/biogas-study-v2.4.0/';
-const renderOptions=new URLSearchParams(location.search),geometryAudit={flatReceivers:0,meshCount:0,missingNormals:0,nearCoplanarCandidates:[]};
+const renderOptions=new URLSearchParams(location.search),geometryAudit={flatReceivers:0,meshCount:0,missingNormals:0,nearCoplanarCandidates:[],roofReceiversDisabled:0,groundCastersDisabled:0,roofMeshNames:[],groundMeshNames:[]};
 const initialLayers=new Set(['roof','walls','frame','gaspipe','feedpipe','digestpipe','liquidpipe','recyclepipe','hotpipe','returnpipe','coolpipe','coolreturn','odorpipe','treatedpipe','flowarrows','pipehardware','liquidhardware','thermalhardware','odorhardware','fittingdetail','sharedrack','offset_supports','chp_nozzles']);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#dceaf5');
 let renderer,controls,model,camera,sun,raf=0,locked=null,hover=null,down=null,lastPointer=null,dirty=true,shadowOn=renderOptions.get('shadow')!=='off';
@@ -22,8 +22,8 @@ function motion(){if(!profile||!model)return;interaction=true;setRatio(profile.m
 function tuneShadow(light){
  const sc=light.shadow.camera,texel=Math.max(sc.right-sc.left,sc.top-sc.bottom)/light.shadow.mapSize.x;
  const depth=Math.max(1,sc.far-sc.near);
- light.shadow.bias=-Math.min(.003,Math.max(.00025,texel*2.5/depth));
- light.shadow.normalBias=Math.min(.35,Math.max(.08,texel*1.5));
+ light.shadow.bias=-Math.min(.006,Math.max(.0007,texel*4/depth));
+ light.shadow.normalBias=Math.min(.5,Math.max(.12,texel*2));
  light.shadow.radius=2;
  if(renderOptions.get('bias')==='high'){light.shadow.bias=-.004;light.shadow.normalBias=.45}
 }
@@ -153,10 +153,22 @@ async function start(){
  // Treat broad, thin horizontal ground/slab surfaces as receivers, not casters.
  // Audit overlapping horizontal bounds without deleting or moving engineering geometry.
  const flats=[];
+ const roofRoots=new Set((groups.roof||[]).map(i=>nodeMap.get(i)).filter(Boolean));
+ const isRoofLayer=o=>{for(let p=o;p;p=p.parent)if(roofRoots.has(p))return true;return false};
+ const cleanSurfaces=renderOptions.get('surfaces')!=='original';
  for(const o of rayMeshes){
   geometryAudit.meshCount++;if(!o.geometry.attributes.normal)geometryAudit.missingNormals++;
   const box=meshBounds.get(o);if(!box)continue;const d=box.getSize(new THREE.Vector3());
   if(d.x>=3&&d.z>=3&&d.y<=.15){o.castShadow=false;geometryAudit.flatReceivers++;flats.push({name:o.name||o.uuid,box})}
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  const names=[o.name,...mats.map(m=>m?.name||'')];for(let p=o.parent;p&&p!==model;p=p.parent)names.push(p.name);
+  const key=names.join(' ').toLowerCase();
+  const ground=/(?:ground|terrain|grass|landscape \| green|site base|site slab|road surface)/i.test(key)||(d.x>=15&&d.z>=15&&d.y<=.35&&box.max.y<=1);
+  const roof=isRoofLayer(o)||/(?:roofblue|roof|屋頂)/i.test(key)&&!o.userData.equipmentId;
+  if(cleanSurfaces&&ground){o.castShadow=false;geometryAudit.groundCastersDisabled++;geometryAudit.groundMeshNames.push(o.name)}
+  // Architectural roofs keep casting real shadows onto ground/walls, but no self-receiving.
+  // Existing buildings may be single solid meshes; leave their side shadows intact unless roof-specific.
+  if(cleanSurfaces&&roof){o.receiveShadow=false;o.castShadow=true;geometryAudit.roofReceiversDisabled++;geometryAudit.roofMeshNames.push(o.name)}
   // Closed surfaces cast from their back faces, suppressing front-face depth self-intersection.
   // Preserve double-sided thin surfaces and their authored shadow behavior.
   for(const m of Array.isArray(o.material)?o.material:[o.material])if(m&&m.side===THREE.FrontSide)m.shadowSide=THREE.BackSide;
@@ -173,7 +185,7 @@ async function start(){
  canvas.addEventListener('pointerleave',()=>{cancelHover();if(!locked){hover=null;tip.hidden=true;setHighlight(null)}});canvas.addEventListener('pointercancel',()=>{down=null;cancelHover();if(!locked)clear();motion()});window.addEventListener('pointerup',()=>{if(down){down=null;motion()}});window.addEventListener('blur',()=>{down=null;cancelHover();if(!locked)clear();motion()});
  canvas.addEventListener('pointerup',e=>{const p=down;down=null;motion();if(!p||p.button!==0||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)return;const id=pick(e.clientX,e.clientY);if(!id){clear();return}locked=id;hover=id;setHighlight(id);$('selection').textContent=label(eq.get(id));showTip(id,e.clientX,e.clientY)});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;status.textContent='GPU 渲染內容遺失，請重新載入或使用備援檢視器。'});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;down=null}else if(!contextLost){interaction=false;setRatio(profile.stillDpr);redraw()}});
- status.textContent='3D 已載入｜全廠自然日照・原生抗鋸齒（AO 預設停用）';
+ status.textContent='V2.5.9｜全廠日照・屋頂低噪訊・AO 關閉';
  // Optional AO is loaded only after the base viewer works; failure cannot block initial display.
  if(profile.ao&&renderOptions.get('ao')==='on'){
    try{
@@ -185,11 +197,11 @@ async function start(){
      composer.addPass(new RenderPass(scene,camera));
      aoPass=new SSAOPass(scene,camera,Math.round(w*profile.aoDpr),Math.round(h*profile.aoDpr),16);aoPass.kernelRadius=3;aoPass.minDistance=.003;aoPass.maxDistance=.025;
      composer.addPass(aoPass);composer.addPass(new OutputPass());composer.addPass(new SMAAPass());
-     status.textContent='3D 已載入｜全廠日照、柔和 AO 與抗鋸齒';redraw();
+     status.textContent='V2.5.9｜全廠日照・AO 測試模式';redraw();
    }catch(e){console.warn('AO unavailable',e);if(composer)composer.dispose();composer=null;aoFailed=true;redraw()}
  }
 
- window.kklRenderDiagnostics=()=>({...stats.summary(),shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
+ window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.5.9',shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
  console.info('KKL rendering lab',window.kklRenderDiagnostics());
  // Allow initial full-site single-map rendering before optional cascade shader setup.
  requestAnimationFrame(()=>requestAnimationFrame(()=>enableCSM()));
