@@ -4,7 +4,8 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {qualityProfile,RenderStats} from './performance.mjs';
 import {enhanceSurfaces} from './surface-style.js?v=262';
-import {enhanceTrees} from './landscape.js?v=263';
+import {enhanceTrees} from './landscape.js?v=267';
+import {layerVisibility} from './stable-lod.mjs?v=267';
 import {enhanceArchitecture} from './architecture.mjs?v=264';
 import {createOutdoorSky,skySettings} from './outdoor-sky.mjs?v=265';
 import {captureDimensions,fitDistance} from './presentation.mjs?v=266';
@@ -87,6 +88,7 @@ function frame(){raf=0;if(!renderer||contextLost||document.hidden||!dirty)return
  }catch(e){if(csm){console.warn('CSM render fallback',e);disableCSM();redraw();return}console.error('Render failure',e);status.textContent='3D 渲染失敗：'+e.message+'。請重新載入或使用備援檢視器。'}
 }
 function refreshPickList(){visibleRayMeshes=rayMeshes.filter(visible);stats.visibleMeshes=visibleRayMeshes.length}
+function syncLayerVisibility(){const enabled=new Set([...layerChecks].filter(([,c])=>c.checked).map(([k])=>k));for(const [i,on] of layerVisibility(groups,enabled)){const node=nodeMap.get(i);if(node)node.visible=on}refreshPickList();renderer.shadowMap.needsUpdate=true;redraw()}
 function cancelHover(){lastPointer=null;if(hoverFrame){cancelAnimationFrame(hoverFrame);hoverFrame=0}if(hoverTimer){clearTimeout(hoverTimer);hoverTimer=0}}
 function scheduleHover(){if(hoverFrame||hoverTimer||!lastPointer||interaction||down||locked)return;
  const delay=Math.max(0,profile.pickIntervalMs-(performance.now()-lastPickAt));
@@ -141,8 +143,8 @@ async function exportImage(){
    renderer.setPixelRatio(ratio);renderer.setSize(previous.x,previous.y,false);camera.aspect=previousAspect;camera.updateProjectionMatrix();csmCameraKey='';redraw()
   }
   const blob=await blobPromise,u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
-  a.download='KKL_V2.6.6_'+currentView+'_'+width+'x'+height+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
-  lastCapture={width,height,bytes:blob.size,view:currentView,mode:'native-render'};status.textContent='V2.6.6｜PNG 已產生 '+width+' × '+height+' px';
+  a.download='KKL_V2.6.7_'+currentView+'_'+width+'x'+height+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  lastCapture={width,height,bytes:blob.size,view:currentView,mode:'native-render'};status.textContent='V2.6.7｜PNG 已產生 '+width+' × '+height+' px';
  }catch(e){console.warn('Capture failed',e);status.textContent='PNG 輸出失敗：'+e.message}
  finally{exporting=false;button.disabled=false;button.textContent=oldText}
 }
@@ -165,12 +167,12 @@ function updateLabelPositions(){
    if(!b.hidden){b.style.left=(p.x*.5+.5)*view.clientWidth+'px';b.style.top=(-p.y*.5+.5)*view.clientHeight+'px'}
  }
 }
-function setLayers(){for(const [k,indices] of Object.entries(groups)){const on=initialLayers.has(k);for(const i of indices){const node=nodeMap.get(i);if(node)node.visible=on}const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=on;layerChecks.set(k,c);c.onchange=()=>{for(const b of presetButtons.values())b.classList.remove('active');clear();for(const i of indices){const node=nodeMap.get(i);if(node)node.visible=c.checked}refreshPickList();renderer.shadowMap.needsUpdate=true;redraw()};const names={roof:'屋頂',walls:'外牆',frame:'鋼構',gaspipe:'沼氣管線',feedpipe:'進料管線',digestpipe:'消化物管線',hotpipe:'熱水供應',returnpipe:'熱水回流',coolpipe:'冷卻水供應',coolreturn:'冷卻水回流',qaflags:'校核標記'};l.append(c,document.createTextNode(names[k]||k));$('layers').append(l)}}
+function setLayers(){for(const [k,indices] of Object.entries(groups)){const on=initialLayers.has(k);for(const i of indices){const node=nodeMap.get(i);if(node)node.visible=on}const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=on;layerChecks.set(k,c);c.onchange=()=>{for(const b of presetButtons.values())b.classList.remove('active');clear();syncLayerVisibility()};const names={roof:'屋頂',walls:'外牆',frame:'鋼構',gaspipe:'沼氣管線',feedpipe:'進料管線',digestpipe:'消化物管線',hotpipe:'熱水供應',returnpipe:'熱水回流',coolpipe:'冷卻水供應',coolreturn:'冷卻水回流',qaflags:'校核標記'};l.append(c,document.createTextNode(names[k]||k));$('layers').append(l)}}
 async function start(){
  if(!('DecompressionStream'in window))throw Error('瀏覽器不支援 gzip 解壓縮');
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});profile=qualityProfile({dpr:devicePixelRatio,maxTexture:renderer.capabilities.maxTextureSize,coarse:matchMedia('(pointer:coarse)').matches,cores:navigator.hardwareConcurrency||4,viewportPixels:view.clientWidth*view.clientHeight});activeRatio=profile.stillDpr;renderer.setPixelRatio(activeRatio);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;renderer.shadowMap.enabled=shadowOn;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.debug.onShaderError=(gl,program,vs,fs)=>{console.error('Shader error',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));if(csm)throw Error('CSM shader compilation failed')};renderer.shadowMap.autoUpdate=false;view.prepend(renderer.domElement);
  camera=new THREE.PerspectiveCamera(42,1,.1,5000);camera.position.set(300,250,300);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.addEventListener('change',()=>{if(model)motion();else redraw()});
- const resize=()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(composer)composer.setSize(w,h);csmCameraKey='';redraw()};new ResizeObserver(resize).observe(view);resize();
+ const resize=()=>{const w=view.clientWidth,h=view.clientHeight;if(w<1||h<1)return;profile=qualityProfile({dpr:devicePixelRatio,maxTexture:renderer.capabilities.maxTextureSize,coarse:matchMedia('(pointer:coarse)').matches,cores:navigator.hardwareConcurrency||4,viewportPixels:w*h});activeRatio=interaction?profile.motionDpr:profile.stillDpr;renderer.setPixelRatio(activeRatio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(composer){composer.setPixelRatio(profile.aoDpr);composer.setSize(w,h)}csmCameraKey='';redraw()};new ResizeObserver(resize).observe(view);resize();
  const naturalSky=renderOptions.get('sky')!=='original',skyConfig=skySettings(naturalSky);
  let skyAudit={mode:naturalSky?'natural':'original',background:'solid',reflection:'procedural',fog:false};
  const pmrem=new THREE.PMREMGenerator(renderer);
@@ -251,7 +253,7 @@ async function start(){
  canvas.addEventListener('pointerleave',()=>{cancelHover();if(!locked){hover=null;tip.hidden=true;setHighlight(null)}});canvas.addEventListener('pointercancel',()=>{down=null;cancelHover();if(!locked)clear();motion()});window.addEventListener('pointerup',()=>{if(down){down=null;motion()}});window.addEventListener('blur',()=>{down=null;cancelHover();if(!locked)clear();motion()});
  canvas.addEventListener('pointerup',e=>{const p=down;down=null;motion();if(!p||p.button!==0||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)return;const id=pick(e.clientX,e.clientY);if(!id){clear();return}locked=id;hover=id;setHighlight(id);$('selection').textContent=label(eq.get(id));showTip(id,e.clientX,e.clientY)});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;status.textContent='GPU 渲染內容遺失，請重新載入或使用備援檢視器。'});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;down=null}else if(!contextLost){interaction=false;setRatio(profile.stillDpr);redraw()}});
- status.textContent='V2.6.6｜自然天空・展示視角・PNG 輸出';
+ status.textContent='V2.6.7｜自然天空・展示視角・PNG 輸出';
  // Optional AO is loaded only after the base viewer works; failure cannot block initial display.
  if(profile.ao&&renderOptions.get('ao')==='on'){
    try{
@@ -263,11 +265,11 @@ async function start(){
      composer.addPass(new RenderPass(scene,camera));
      aoPass=new SSAOPass(scene,camera,Math.round(w*profile.aoDpr),Math.round(h*profile.aoDpr),16);aoPass.kernelRadius=3;aoPass.minDistance=.003;aoPass.maxDistance=.025;
      composer.addPass(aoPass);composer.addPass(new OutputPass());composer.addPass(new SMAAPass());
-     status.textContent='V2.6.6｜自然天空・AO 測試模式';redraw();
+     status.textContent='V2.6.7｜自然天空・AO 測試模式';redraw();
    }catch(e){console.warn('AO unavailable',e);if(composer)composer.dispose();composer=null;aoFailed=true;redraw()}
  }
 
- window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.6',currentView,lastCapture,skyAudit,skyConfig,architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
+ window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.7',currentView,lastCapture,skyAudit,skyConfig,architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
  console.info('KKL rendering lab',window.kklRenderDiagnostics());
  // Allow initial full-site single-map rendering before optional cascade shader setup.
  requestAnimationFrame(()=>requestAnimationFrame(()=>enableCSM()));

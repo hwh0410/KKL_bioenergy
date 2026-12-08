@@ -1,6 +1,7 @@
+import {crownClusters,chooseTreeLOD} from './stable-lod.mjs?v=267';
 // Only replace individually identifiable tree crowns, never terrain or equipment.
 export function enhanceTrees({THREE,model,meshes,bounds}){
- const audit={candidates:0,replaced:0,skipped:0,near:0,far:0,instances:0,positionsPreserved:true,sourceNames:[]};
+ const audit={candidates:0,replaced:0,skipped:0,near:0,far:0,instances:0,positionsPreserved:true,sourceNames:[],clustersPerTree:7,stableSilhouette:true};
  const entries=[],size=new THREE.Vector3(),center=new THREE.Vector3();
  for(const o of meshes){
    if(o.userData.equipmentId||o.isSkinnedMesh||o.isInstancedMesh)continue;
@@ -18,18 +19,18 @@ export function enhanceTrees({THREE,model,meshes,bounds}){
    entries.push({o,center:center.clone(),size:size.clone()});audit.sourceNames.push(o.name);
  }
  if(!entries.length)return {audit,update:()=>false};
- const root=new THREE.Group();root.name='V2.6.3 illustrative tree crowns';
+ const root=new THREE.Group();root.name='V2.6.7 illustrative tree crowns';
  // World-space bounds are preserved: near crown clusters occupy the source ellipsoid.
  // Use deterministic variations, no unverified species or new tree positions.
  const nearGeo=new THREE.IcosahedronGeometry(1,2),farGeo=new THREE.IcosahedronGeometry(1,1);
  function soften(g){const p=g.attributes.position,n=new Float32Array(p.count*3),v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();n.set([v.x,v.y,v.z],i*3)}g.setAttribute('normal',new THREE.BufferAttribute(n,3))}
  soften(nearGeo);soften(farGeo);
  const mat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94,metalness:0});
- const near=new THREE.InstancedMesh(nearGeo,mat,entries.length*7),far=new THREE.InstancedMesh(farGeo,mat,entries.length);
+ const near=new THREE.InstancedMesh(nearGeo,mat,entries.length*7),far=new THREE.InstancedMesh(farGeo,mat,entries.length*7);
  for(const m of [near,far]){m.castShadow=true;m.receiveShadow=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;root.add(m)}
  const dummy=new THREE.Object3D(),color=new THREE.Color(),p=new THREE.Vector3(),worldToLocal=new THREE.Matrix4().copy(model.matrixWorld).invert();
  const temp=new THREE.Matrix4();
- const offsets=[[0,.02,0],[.38,.12,0],[-.38,.04,0],[0,.12,.38],[0,.04,-.38],[.13,.38,.12],[-.12,-.28,.05]];
+ const offsets=crownClusters;let previousFlags=[];
  function matrix(mesh,index,e,offset,scale,seed){
    dummy.position.copy(e.center).add(p.set(offset[0]*e.size.x*.5,offset[1]*e.size.y*.5,offset[2]*e.size.z*.5));
    dummy.scale.copy(e.size).multiplyScalar(scale*.5);dummy.rotation.set(0,0,0);dummy.updateMatrix();temp.multiplyMatrices(worldToLocal,dummy.matrix);mesh.setMatrixAt(index,temp);
@@ -37,12 +38,12 @@ export function enhanceTrees({THREE,model,meshes,bounds}){
  }
  let last='';
  function update(camera,moving=false){
-   const flags=entries.map(e=>camera.position.distanceTo(e.center)<(moving?85:115));
+   const flags=entries.map((e,i)=>chooseTreeLOD(camera.position.distanceTo(e.center),previousFlags[i]));previousFlags=flags;
    const key=flags.map(x=>x?'1':'0').join('');if(key===last)return false;last=key;
    let ni=0,fi=0,nc=0;
-   entries.forEach((e,i)=>{if(flags[i]){nc++;offsets.forEach((o,j)=>matrix(near,ni++,e,o,j===0?.69:.60,i*17+j*13))}else matrix(far,fi++,e,[0,0,0],1,i*17)});
+   entries.forEach((e,i)=>{if(flags[i]){nc++;offsets.forEach((o,j)=>matrix(near,ni++,e,o,j===0?.69:.60,i*17+j*13))}else offsets.forEach((o,j)=>matrix(far,fi++,e,o,j===0?.69:.60,i*17+j*13))});
    near.count=ni;far.count=fi;for(const m of [near,far]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
-   audit.near=nc;audit.far=fi;audit.instances=ni+fi;return true
+   audit.near=nc;audit.far=fi;audit.instances=ni+fi;audit.estimatedTriangles=ni*nearGeo.attributes.position.count/3+fi*farGeo.attributes.position.count/3;return true
  }
  // Build before hiding originals. Root inherits model transform; matrices are in model space.
  near.count=0;far.count=0;model.add(root);

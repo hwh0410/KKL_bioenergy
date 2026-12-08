@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {crownClusters,chooseTreeLOD,layerVisibility} from './stable-lod.mjs';
+assert.equal(crownClusters.length,7);
+assert.equal(chooseTreeLOD(110,true),true);
+assert.equal(chooseTreeLOD(110,false),false);
+assert.equal(chooseTreeLOD(140,true),false);
+assert.equal(chooseTreeLOD(90,false),true);
+assert.equal(chooseTreeLOD(115,undefined),false);
+const g={roof:[1,2],walls:[2,3]};
+assert.deepEqual([...layerVisibility(g,new Set(['roof']))],[[1,true],[2,false],[3,false]]);
+assert.deepEqual([...layerVisibility(g,new Set(['roof','walls']))],[[1,true],[2,true],[3,true]]);
+console.log('Stable crown LOD and shared layer tests passed');
