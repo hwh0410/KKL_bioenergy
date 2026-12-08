@@ -27,6 +27,7 @@ jobs:
           grep -q '<html' index.html
           mkdir -p _site
           cp index.html _site/index.html
+          cp legacy.html _site/legacy.html
           test -s plan/kinmen-jinning-2d.svg
           test -s plan/eia-existing-v0.9.svg
           test -s plan/eia-expansion-v0.9.svg
@@ -214,7 +215,7 @@ jobs:
           test -s data/biogas-study-v2.4.0/qa.json
           python3 - <<'PY'
           from pathlib import Path
-          s=Path('index.html').read_text()
+          s=Path('legacy.html').read_text()
           Path('/tmp/kkl-viewer.js').write_text(s.split('<script>')[-1].split('</script>')[0])
           PY
           node --check /tmp/kkl-viewer.js
@@ -249,7 +250,7 @@ jobs:
           for p in (site/'plan').iterdir():
               if p.name not in {'eia-existing-v0.9.svg','eia-expansion-v0.9.svg'}:
                   shutil.rmtree(p) if p.is_dir() else p.unlink()
-          page=(site/'index.html').read_text()
+          page=(site/'legacy.html').read_text()
           select=re.search(r'<select id="mapMode"[^>]*>(.*?)</select>',page,re.S).group(1)
           assert re.findall(r'<option value="([^"]+)"',select)==['biogasV240','c04massing']
           for href in re.findall(r'href="(\./[^"]+)"',page.split('<script>')[0]):
@@ -262,6 +263,15 @@ jobs:
           cp render-lab/viewer.js /tmp/kkl-render-lab.mjs
           node --check /tmp/kkl-render-lab.mjs
           test -s _site/render-lab/index.html
+          test -s _site/legacy.html
+          grep -q 'url=./render-lab/' _site/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('_site/render-lab/index.html')
+          for href in re.findall(r'href="(\.\./[^"?]+)(?:\?[^" ]*)?"',p.read_text()):
+              assert (p.parent/href).is_file(),href
+          PY
           test -s _site/data/biogas-study-v2.4.0/model.glb.gz
           touch _site/.nojekyll
           find _site -type f | sort
