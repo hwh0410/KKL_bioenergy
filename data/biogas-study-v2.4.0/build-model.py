@@ -18,14 +18,16 @@ for m in g['materials']:
     key=name.lower().split()[-1] if name else ''
     p=m.get('pbrMetallicRoughness')
     if not p:continue
-    style={'steel':(.78,.29),'seam':(.65,.36),'roof':(.55,.38),'dark':(.35,.43),'louver':(.25,.52),'membrane':(.0,.69),'membrane_seam':(.0,.76),'concrete':(.0,.86),'gaspipe':(.36,.34),'feedpipe':(.3,.4),'digestpipe':(.3,.4),'hotpipe':(.35,.36),'returnpipe':(.3,.4),'coolpipe':(.35,.36),'coolreturn':(.35,.36),'liquidpipe':(.35,.36),'recyclepipe':(.35,.36),'odorpipe':(.22,.46),'treatedpipe':(.22,.46)}
+    style={'steel':(.72,.25),'seam':(.65,.33),'roof':(.50,.40),'dark':(.35,.42),'louver':(.25,.52),'membrane':(.0,.69),'membrane_seam':(.0,.76),'concrete':(.0,.86),'gaspipe':(.36,.34),'feedpipe':(.3,.4),'digestpipe':(.3,.4),'hotpipe':(.35,.36),'returnpipe':(.3,.4),'coolpipe':(.35,.36),'coolreturn':(.35,.36),'liquidpipe':(.35,.36),'recyclepipe':(.35,.36),'odorpipe':(.22,.46),'treatedpipe':(.22,.46)}
     if key in style:
         p['metallicFactor'],p['roughnessFactor']=style[key];changed+=1
-        if key in ('steel','seam','dark','gaspipe','hotpipe','coolpipe','liquidpipe'):
-            c=p.get('baseColorFactor',[1,1,1,1]);p['baseColorFactor']=[max(0,min(1,v*.93)) for v in c[:3]]+c[3:]
+        # Warm-neutral steel and concrete; keep safety/pipe identification hues intact.
+        if key in ('steel','seam','roof','concrete','membrane','membrane_seam'):
+            c=p.get('baseColorFactor',[1,1,1,1]);f=(1.015,1.0,.94) if key in ('steel','seam','roof') else (1.02,1.0,.92)
+            p['baseColorFactor']=[max(0,min(1,v*f[i])) for i,v in enumerate(c[:3])]+c[3:]
 assert changed>0
 assert all(g[k]==original[k] for k in ('nodes','meshes','accessors','bufferViews','scenes','extras'))
-g['asset']['generator']='KKL V2.4.0 daylight rendering'
+g['asset']['generator']='KKL V2.4.1 stable warm-neutral rendering'
 payload=json.dumps(g,ensure_ascii=False,separators=(',',':')).encode();payload+=b' '*(-len(payload)%4)
 out=struct.pack('<4sIII',b'glTF',2,20+len(payload)+len(binary),len(payload))+struct.pack('<I',0x4e4f534a)+payload+binary
 (root/'model.glb.gz').write_bytes(gzip.compress(out,mtime=0))
@@ -53,7 +55,7 @@ with (root/'daylight.hdr').open('wb') as f:
             for start in range(0,W,128):
                 seq=bytes(p[c] for p in row[start:start+128]);f.write(bytes((len(seq),)));f.write(seq)
 for name in ('layout.json','ports.json','process-links.json','layout-overview.svg','underground-plan.svg','rack-plan.svg','qa-plan.svg','issues.json','routes.json','support-bridge-report.json'):shutil.copyfile(base/name,root/name)
-data=json.loads((base/'visual-data.json').read_text());data['version']='2.4.0a';(root/'visual-data.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
-qa=json.loads((base/'qa.json').read_text());qa.update(version='2.4.0a',render_materials_updated=changed,engineering_geometry_unchanged=True,environment='procedural warm clear-sky HDR daylight; not measured site lighting')
+data=json.loads((base/'visual-data.json').read_text());data['version']='2.4.1';(root/'visual-data.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
+qa=json.loads((base/'qa.json').read_text());qa.update(version='2.4.1',render_materials_updated=changed,engineering_geometry_unchanged=True,environment='built-in neutral environment; warm-neutral authored materials and modest viewer color grading; unused procedural HDR asset retained')
 (root/'qa.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2))
-print('V2.4.0 QA',json.dumps(dict(materials_updated=changed,geometry_unchanged=True,hdr_size=[W,H])))
+print('V2.4.1 QA',json.dumps(dict(materials_updated=changed,geometry_unchanged=True,hdr_size=[W,H])))
