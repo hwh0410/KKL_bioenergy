@@ -6,6 +6,7 @@ import {qualityProfile,RenderStats} from './performance.mjs';
 import {enhanceSurfaces} from './surface-style.js?v=262';
 import {enhanceTrees} from './landscape.js?v=263';
 import {enhanceArchitecture} from './architecture.mjs?v=264';
+import {createOutdoorSky,skySettings} from './outdoor-sky.mjs?v=265';
 const $=id=>document.getElementById(id),view=$('view'),status=$('status'),tip=$('tip');
 const rootURL='../data/biogas-study-v2.4.0/';
 const renderOptions=new URLSearchParams(location.search),geometryAudit={flatReceivers:0,meshCount:0,missingNormals:0,nearCoplanarCandidates:[],roofReceiversDisabled:0,groundCastersDisabled:0,roofMeshNames:[],groundMeshNames:[]};
@@ -124,9 +125,15 @@ async function start(){
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});profile=qualityProfile({dpr:devicePixelRatio,maxTexture:renderer.capabilities.maxTextureSize,coarse:matchMedia('(pointer:coarse)').matches,cores:navigator.hardwareConcurrency||4,viewportPixels:view.clientWidth*view.clientHeight});activeRatio=profile.stillDpr;renderer.setPixelRatio(activeRatio);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;renderer.shadowMap.enabled=shadowOn;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.debug.onShaderError=(gl,program,vs,fs)=>{console.error('Shader error',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));if(csm)throw Error('CSM shader compilation failed')};renderer.shadowMap.autoUpdate=false;view.prepend(renderer.domElement);
  camera=new THREE.PerspectiveCamera(42,1,.1,5000);camera.position.set(300,250,300);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.addEventListener('change',()=>{if(model)motion();else redraw()});
  const resize=()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(composer)composer.setSize(w,h);csmCameraKey='';redraw()};new ResizeObserver(resize).observe(view);resize();
+ const naturalSky=renderOptions.get('sky')!=='original',skyConfig=skySettings(naturalSky);
+ let skyAudit={mode:naturalSky?'natural':'original',background:'solid',reflection:'procedural',fog:false};
  const pmrem=new THREE.PMREMGenerator(renderer);
  // Procedural floating-point equirectangular sky, no network/HDR parser dependency.
  try{
+   if(naturalSky){
+     const {background,environment}=createOutdoorSky(THREE,sunVector);
+     try{scene.environment=pmrem.fromEquirectangular(environment).texture;scene.background=background;skyAudit.background='directional-gradient'}catch(e){background.dispose();throw e}finally{environment.dispose()}
+   }else{
    const w=256,h=128,arr=new Float32Array(w*h*4),sunDir=new THREE.Vector3(100,165,80).normalize();
    for(let y=0;y<h;y++){const theta=Math.PI*(y+.5)/h;for(let x=0;x<w;x++){
      const phi=2*Math.PI*(x+.5)/w,dx=-Math.cos(phi)*Math.sin(theta),dy=Math.cos(theta),dz=Math.sin(phi)*Math.sin(theta);
@@ -137,9 +144,10 @@ async function start(){
    }}
    const tex=new THREE.DataTexture(arr,w,h,THREE.RGBAFormat,THREE.FloatType);tex.mapping=THREE.EquirectangularReflectionMapping;tex.needsUpdate=true;
    scene.environment=pmrem.fromEquirectangular(tex).texture;tex.dispose();
- }catch(e){console.warn('Outdoor reflection fallback',e);const room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.04).texture;room.dispose()}
- scene.environmentIntensity=.72;pmrem.dispose();
- scene.add(new THREE.HemisphereLight('#d9edff','#bcb09a',.65));sun=new THREE.DirectionalLight('#fff0d2',3.4);sun.castShadow=shadowOn;scene.add(sun,sun.target);$('sun').classList.toggle('active',shadowOn);
+   }
+ }catch(e){console.warn('Outdoor reflection fallback',e);const room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.04).texture;room.dispose();skyAudit.reflection='room-fallback';scene.background=new THREE.Color('#dceaf5')}
+ scene.environmentIntensity=skyConfig.environment;renderer.toneMappingExposure=skyConfig.exposure;pmrem.dispose();
+ scene.add(new THREE.HemisphereLight(skyConfig.skyLight,skyConfig.groundLight,skyConfig.hemisphere));sun=new THREE.DirectionalLight(skyConfig.sunColor,skyConfig.sunIntensity);sun.castShadow=shadowOn;scene.add(sun,sun.target);$('sun').classList.toggle('active',shadowOn);
  status.textContent='下載工程模型與設備資料…';
  const [mr,dr]=await Promise.all([fetch(rootURL+'model.glb.gz'),fetch(rootURL+'visual-data.json')]);if(!mr.ok||!dr.ok)throw Error('模型或資料下載失敗 HTTP '+mr.status+'/'+dr.status);
  const data=await dr.json();engineeringData=data;for(const e of data.equipment)eq.set(e.id,e);
@@ -151,6 +159,8 @@ async function start(){
  // Cover every model vertex including existing site and hidden engineering layers.
  model.updateMatrixWorld(true);allBounds=new THREE.Box3().setFromObject(model);
  const wholeSize=allBounds.getSize(new THREE.Vector3()),wholeDiagonal=wholeSize.length();
+ // Aerial perspective only at distant site scale; never obscure the process view.
+ if(naturalSky&&renderOptions.get('fog')!=='off'){const near=Math.max(350,wholeDiagonal*.85),far=Math.max(near+400,wholeDiagonal*3.2);scene.fog=new THREE.Fog('#c9dce7',near,far);skyAudit.fog={nearM:near,farM:far};}
  const [ox,oz]=data.origin_world_xz;const plantCenter=new THREE.Vector3(ox+70,7,oz+50);
  shadowFar=Math.max(500,wholeDiagonal*4);camera.far=shadowFar;camera.updateProjectionMatrix();controls.maxDistance=wholeDiagonal*2;fitWholeSiteShadow();
  const size=profile.shadowSize;sun.shadow.mapSize.set(size,size);tuneShadow(sun);
@@ -194,7 +204,7 @@ async function start(){
  canvas.addEventListener('pointerleave',()=>{cancelHover();if(!locked){hover=null;tip.hidden=true;setHighlight(null)}});canvas.addEventListener('pointercancel',()=>{down=null;cancelHover();if(!locked)clear();motion()});window.addEventListener('pointerup',()=>{if(down){down=null;motion()}});window.addEventListener('blur',()=>{down=null;cancelHover();if(!locked)clear();motion()});
  canvas.addEventListener('pointerup',e=>{const p=down;down=null;motion();if(!p||p.button!==0||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)return;const id=pick(e.clientX,e.clientY);if(!id){clear();return}locked=id;hover=id;setHighlight(id);$('selection').textContent=label(eq.get(id));showTip(id,e.clientX,e.clientY)});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;status.textContent='GPU 渲染內容遺失，請重新載入或使用備援檢視器。'});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;down=null}else if(!contextLost){interaction=false;setRatio(profile.stillDpr);redraw()}});
- status.textContent='V2.6.4｜全廠日照・建築材質・AO 關閉';
+ status.textContent='V2.6.5｜自然天空・全廠日照・AO 關閉';
  // Optional AO is loaded only after the base viewer works; failure cannot block initial display.
  if(profile.ao&&renderOptions.get('ao')==='on'){
    try{
@@ -206,11 +216,11 @@ async function start(){
      composer.addPass(new RenderPass(scene,camera));
      aoPass=new SSAOPass(scene,camera,Math.round(w*profile.aoDpr),Math.round(h*profile.aoDpr),16);aoPass.kernelRadius=3;aoPass.minDistance=.003;aoPass.maxDistance=.025;
      composer.addPass(aoPass);composer.addPass(new OutputPass());composer.addPass(new SMAAPass());
-     status.textContent='V2.6.4｜全廠日照・AO 測試模式';redraw();
+     status.textContent='V2.6.5｜自然天空・AO 測試模式';redraw();
    }catch(e){console.warn('AO unavailable',e);if(composer)composer.dispose();composer=null;aoFailed=true;redraw()}
  }
 
- window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.4',architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
+ window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.5',skyAudit,skyConfig,architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
  console.info('KKL rendering lab',window.kklRenderDiagnostics());
  // Allow initial full-site single-map rendering before optional cascade shader setup.
  requestAnimationFrame(()=>requestAnimationFrame(()=>enableCSM()));
