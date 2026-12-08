@@ -10,19 +10,64 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#dceaf5');
 let renderer,controls,model,camera,sun,raf=0,locked=null,hover=null,down=null,lastPointer=null,dirty=true,shadowOn=true;
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),eq=new Map(),eqMeshes=new Map(),nodeMap=new Map(),materialsOriginal=new Map();
 let groups={},allBounds,center,span,composer=null,aoPass=null,hoverFrame=0,aoFailed=false;
+let csm=null,shadowMode='full-site',shadowCoverage=null,csmCameraKey='',csmOriginalChunks=null,csmMaterials=new Set(),shadowFar=500;
+const sunVector=new THREE.Vector3(100,165,80).normalize();
 let engineeringData=null,originalGlb=null,layerChecks=new Map(),presetButtons=new Map(),labelButtons=new Map();
 let profile,interaction=false,idleTimer=0,activeRatio=0,rayMeshes=[],visibleRayMeshes=[],contextLost=false,hoverTimer=0,lastPickAt=0;
 const stats=new RenderStats(),worldRayBox=new THREE.Box3();const meshBounds=new Map();
 function redraw(){dirty=true;if(!raf&&!document.hidden&&!contextLost)raf=requestAnimationFrame(frame)}
 function setRatio(r){if(!renderer||r===activeRatio)return;activeRatio=r;renderer.setPixelRatio(r);renderer.setSize(view.clientWidth,view.clientHeight,false)}
 function motion(){if(!profile||!model)return;interaction=true;setRatio(profile.motionDpr);clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(down){motion();return}interaction=false;setRatio(profile.stillDpr);redraw()},profile.idleMs);redraw()}
+function fitWholeSiteShadow(){
+ const box=allBounds,mid=box.getCenter(new THREE.Vector3()),extent=box.getSize(new THREE.Vector3()),radius=extent.length()/2;
+ // Project all eight bounding corners into the light camera's orthogonal basis.
+ const forward=sunVector.clone().negate(),right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize(),up=new THREE.Vector3().crossVectors(right,forward).normalize();
+ const distance=radius+Math.max(30,radius*.2);sun.target.position.copy(mid);sun.position.copy(mid).addScaledVector(sunVector,distance);
+ let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity,zmin=Infinity,zmax=-Infinity;
+ for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+   const p=new THREE.Vector3(x,y,z).sub(mid),u=p.dot(right),v=p.dot(up),d=distance+p.dot(forward);
+   xmin=Math.min(xmin,u);xmax=Math.max(xmax,u);ymin=Math.min(ymin,v);ymax=Math.max(ymax,v);zmin=Math.min(zmin,d);zmax=Math.max(zmax,d)
+ }
+ const pad=Math.max(8,radius*.04),sc=sun.shadow.camera;sc.left=xmin-pad;sc.right=xmax+pad;sc.bottom=ymin-pad;sc.top=ymax+pad;sc.near=Math.max(.1,zmin-pad);sc.far=zmax+pad;sc.updateProjectionMatrix();
+ shadowCoverage={modelSizeM:extent.toArray(),singleMapWidthM:sc.right-sc.left,singleMapHeightM:sc.top-sc.bottom,depthM:sc.far-sc.near,allEightCornersCovered:true};
+ renderer.shadowMap.needsUpdate=true;
+}
+function disableCSM(){
+ if(csm){for(const l of csm.lights)l.shadow.dispose();csm.remove();csm.dispose();csm=null}
+ if(csmOriginalChunks){Object.assign(THREE.ShaderChunk,csmOriginalChunks);csmOriginalChunks=null}
+ for(const m of csmMaterials)m.needsUpdate=true;csmMaterials.clear();
+ if(!sun.parent)scene.add(sun,sun.target);sun.castShadow=shadowOn;renderer.shadowMap.enabled=shadowOn;renderer.shadowMap.needsUpdate=true;shadowMode='full-site';csmCameraKey='';
+}
+function updateCSM(){
+ if(!csm)return;
+ camera.updateMatrixWorld(true);
+ const key=[...camera.matrixWorld.elements,...camera.projectionMatrix.elements].join(',');
+ if(key!==csmCameraKey){csmCameraKey=key;
+ const proj=camera.projectionMatrix.elements.join(',');
+ if(csm._kklProjection!==proj){csm._kklProjection=proj;csm.updateFrustums()}
+ csm.update();renderer.shadowMap.needsUpdate=true}
+}
+async function enableCSM(){
+ if(csm||!shadowOn||!profile.ao||new URLSearchParams(location.search).get('shadow')==='single')return;
+ try{
+  const {CSM}=await import('three/addons/csm/CSM.js');if(!shadowOn||contextLost)return;
+  csmOriginalChunks={lights_fragment_begin:THREE.ShaderChunk.lights_fragment_begin,lights_pars_begin:THREE.ShaderChunk.lights_pars_begin};
+  // All cascades represent one sun. Remove the original direct light to avoid double lighting.
+  csm=new CSM({camera,parent:scene,cascades:3,maxFar:shadowFar,mode:'practical',shadowMapSize:2048,shadowBias:-.000035,lightDirection:sunVector.clone().negate(),lightIntensity:sun.intensity,lightNear:1,lightFar:shadowFar*3,lightMargin:shadowFar});
+  csm.fade=true;
+  for(const l of csm.lights){l.color.copy(sun.color);l.shadow.normalBias=.045;l.shadow.radius=2}
+  model.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m||csmMaterials.has(m))continue;csmMaterials.add(m);csm.setupMaterial(m);m.needsUpdate=true}});
+  scene.remove(sun,sun.target);sun.shadow.dispose();csm.updateFrustums();csmCameraKey='';updateCSM();shadowMode='csm-3';renderer.shadowMap.needsUpdate=true;redraw()
+ }catch(e){console.warn('CSM fallback',e);disableCSM();redraw()}
+}
 function frame(){raf=0;if(!renderer||contextLost||document.hidden||!dirty)return;dirty=false;
  const t=performance.now();let mode='basic';
  try{
+  updateCSM();
   if(composer&&!interaction&&!down&&!aoFailed){try{composer.render();mode='ao'}catch(e){console.warn('AO fallback',e);aoFailed=true;for(const p of composer.passes)p.dispose?.();composer.dispose();composer=null;status.textContent='3D 已載入｜基本日照陰影（AO 已停用）';renderer.setRenderTarget(null);renderer.render(scene,camera)}}
   else{renderer.setRenderTarget(null);renderer.render(scene,camera)}
   updateLabelPositions();stats.recordFrame(performance.now()-t,mode,renderer.info.render.calls,renderer.info.render.triangles);
- }catch(e){console.error('Render failure',e);status.textContent='3D 渲染失敗：'+e.message+'。請重新載入或使用備援檢視器。'}
+ }catch(e){if(csm){console.warn('CSM render fallback',e);disableCSM();redraw();return}console.error('Render failure',e);status.textContent='3D 渲染失敗：'+e.message+'。請重新載入或使用備援檢視器。'}
 }
 function refreshPickList(){visibleRayMeshes=rayMeshes.filter(visible);stats.visibleMeshes=visibleRayMeshes.length}
 function cancelHover(){lastPointer=null;if(hoverFrame){cancelAnimationFrame(hoverFrame);hoverFrame=0}if(hoverTimer){clearTimeout(hoverTimer);hoverTimer=0}}
@@ -38,7 +83,7 @@ function showTip(id,x,y){const e=eq.get(id);if(!e){tip.hidden=true;return}tip.re
 function clear(){locked=null;hover=null;tip.hidden=true;setHighlight(null);$('selection').textContent='滑鼠移至設備查看資訊，點擊鎖定。';}
 function pick(x,y){if(!model)return null;const r=renderer.domElement.getBoundingClientRect();mouse.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);const t=performance.now(),candidates=[];for(const mesh of visibleRayMeshes){const box=meshBounds.get(mesh);if(!box||ray.ray.intersectsBox(box))candidates.push(mesh)}
  const hits=ray.intersectObjects(candidates,false);stats.recordPick(performance.now()-t,candidates.length,visibleRayMeshes.length);for(const hit of hits){let id=hit.object.userData.equipmentId;return eq.has(id)?id:null}return null}
-function fit(top=false){if(!allBounds)return;controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(top?0:span*.85,top?span*1.65:span*.82,top?.01:span*1.05));camera.near=Math.max(.05,span/10000);camera.far=span*12;camera.updateProjectionMatrix();controls.update();redraw()}
+function fit(top=false){if(!allBounds)return;controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(top?0:span*.85,top?span*1.65:span*.82,top?.01:span*1.05));camera.near=.15;camera.far=shadowFar;camera.updateProjectionMatrix();controls.update();redraw()}
 function focus(id){const e=eq.get(id);if(!e)return;locked=id;hover=id;setHighlight(id);$('selection').textContent=label(e);tip.hidden=true;const target=new THREE.Vector3(...e.target);const d=Math.max(...e.size_m)*2.8;controls.target.copy(target);camera.position.copy(target).add(new THREE.Vector3(d*.8,d*.55,d));controls.update();redraw()}
 function applyPreset(name){
  const presets={展示:new Set(['roof','walls','frame']),製程:initialLayers,校核:new Set(Object.keys(groups).filter(k=>!k.startsWith('ug_')&&k!=='roof'&&k!=='walls'&&k!=='flowarrows')),全部:new Set(Object.keys(groups))};
@@ -64,7 +109,7 @@ async function start(){
  if(!('DecompressionStream'in window))throw Error('瀏覽器不支援 gzip 解壓縮');
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});profile=qualityProfile({dpr:devicePixelRatio,maxTexture:renderer.capabilities.maxTextureSize,coarse:matchMedia('(pointer:coarse)').matches,cores:navigator.hardwareConcurrency||4,viewportPixels:view.clientWidth*view.clientHeight});activeRatio=profile.stillDpr;renderer.setPixelRatio(activeRatio);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.98;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;view.prepend(renderer.domElement);
  camera=new THREE.PerspectiveCamera(42,1,.1,5000);camera.position.set(300,250,300);controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.addEventListener('change',()=>{if(model)motion();else redraw()});
- const resize=()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(composer)composer.setSize(w,h);redraw()};new ResizeObserver(resize).observe(view);resize();
+ const resize=()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(composer)composer.setSize(w,h);csmCameraKey='';redraw()};new ResizeObserver(resize).observe(view);resize();
  const pmrem=new THREE.PMREMGenerator(renderer);
  // Procedural floating-point equirectangular sky, no network/HDR parser dependency.
  try{
@@ -89,16 +134,17 @@ async function start(){
  const gltf=await new GLTFLoader().parseAsync(buf,'');model=gltf.scene;scene.add(model);groups=gltf.parser.json.extras?.civil_layers||{};
  // GLTFLoader associations preserve original glTF node indices, including nested meshes.
  model.traverse(o=>{const a=gltf.parser.associations.get(o);if(a?.nodes!==undefined)nodeMap.set(a.nodes,o);if(o.isMesh){o.castShadow=true;o.receiveShadow=true;const mats=Array.isArray(o.material)?o.material:[o.material];const named=mats.find(m=>m?.name?.startsWith('KKL_EQ|'));let id=named?.name.split('|')[1];if(!id){for(let p=o;p;p=p.parent){if(eq.has(p.userData?.id)){id=p.userData.id;break}}}if(eq.has(id)){o.userData.equipmentId=id;if(!eqMeshes.has(id))eqMeshes.set(id,[]);eqMeshes.get(id).push(o)}}});
- // Restrict shadow frustum to planned plant rather than the entire existing site.
+ // Cover every model vertex including existing site and hidden engineering layers.
+ model.updateMatrixWorld(true);allBounds=new THREE.Box3().setFromObject(model);
+ const wholeSize=allBounds.getSize(new THREE.Vector3()),wholeDiagonal=wholeSize.length();
  const [ox,oz]=data.origin_world_xz;const plantCenter=new THREE.Vector3(ox+70,7,oz+50);
- sun.target.position.copy(plantCenter);sun.position.copy(plantCenter).add(new THREE.Vector3(100,165,80));
- const sc=sun.shadow.camera;sc.left=-115;sc.right=115;sc.top=115;sc.bottom=-115;sc.near=1;sc.far=430;sc.updateProjectionMatrix();
+ shadowFar=Math.max(500,wholeDiagonal*4);camera.far=shadowFar;camera.updateProjectionMatrix();controls.maxDistance=wholeDiagonal*2;fitWholeSiteShadow();
  const size=profile.shadowSize;sun.shadow.mapSize.set(size,size);sun.shadow.bias=-.000035;sun.shadow.normalBias=.045;sun.shadow.radius=2;
  model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isMesh)return;rayMeshes.push(o);if(o.isSkinnedMesh||o.isInstancedMesh)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(g.boundingBox)meshBounds.set(o,worldRayBox.copy(g.boundingBox).applyMatrix4(o.matrixWorld).clone())});
  setLayers();for(const name of ['展示','製程','校核','全部']){const b=document.createElement('button');b.textContent=name;b.onclick=()=>applyPreset(name);$('presets').append(b);presetButtons.set(name,b)}applyPreset('製程');refreshPickList();allBounds=new THREE.Box3().setFromObject(model);center=plantCenter;span=140;
  fit();renderer.shadowMap.needsUpdate=true;redraw();
  const select=$('equipment');function fill(){select.replaceChildren();const q=$('search').value.trim().toLowerCase();for(const e of eq.values()){if(!(e.id+' '+e.name).toLowerCase().includes(q))continue;const opt=document.createElement('option');opt.value=e.id;opt.textContent=e.id+' '+e.name;select.append(opt)}}fill();$('search').oninput=fill;$('focus').onclick=()=>focus(select.value);
- $('fit').onclick=()=>fit();$('top').onclick=()=>fit(true);$('zoomIn').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(.8).add(controls.target);controls.update();motion()};$('zoomOut').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(1.25).add(controls.target);controls.update();motion()};$('download').onclick=()=>{const u=URL.createObjectURL(new Blob([originalGlb],{type:'model/gltf-binary'}));const a=document.createElement('a');a.href=u;a.download='KKL_bioenergy_v2.4.1.glb';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('labelMode').onchange=redraw;const issueNames={maintenance_reserve_encroachment:'維修預留侵入',road_clearance_reservation:'道路預留淨空',wall_penetration_pending:'穿牆待設計',support_spacing_candidate:'支撐間距',unresolved_port:'待確認介面'};for(const q of data.issues.slice().sort((a,b)=>Number(b.priority==='high')-Number(a.priority==='high'))){const opt=document.createElement('option');opt.value=q.id;opt.textContent=q.id+' '+(issueNames[q.kind]||q.kind)+' '+(q.network||'');$('issues').append(opt)}$('issueFocus').onclick=()=>{const q=data.issues.find(x=>x.id===$('issues').value);if(!q||!q.point)return;applyPreset('校核');const [x,z]=data.origin_world_xz,p=new THREE.Vector3(q.point[0]+x,q.point[1],q.point[2]+z);controls.target.copy(p);camera.position.copy(p).add(new THREE.Vector3(12,10,15));controls.update();$('selection').textContent=q.id+'｜'+(issueNames[q.kind]||q.kind)+'｜'+(q.network||'')+'｜'+(q.equipment||q.port_id||'概念篩選警示');redraw()};$('sun').onclick=()=>{shadowOn=!shadowOn;sun.castShadow=shadowOn;renderer.shadowMap.enabled=shadowOn;$('sun').classList.toggle('active',shadowOn);renderer.shadowMap.needsUpdate=true;redraw()};
+ $('fit').onclick=()=>fit();$('top').onclick=()=>fit(true);$('zoomIn').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(.8).add(controls.target);controls.update();motion()};$('zoomOut').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(1.25).add(controls.target);controls.update();motion()};$('download').onclick=()=>{const u=URL.createObjectURL(new Blob([originalGlb],{type:'model/gltf-binary'}));const a=document.createElement('a');a.href=u;a.download='KKL_bioenergy_v2.4.1.glb';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('labelMode').onchange=redraw;const issueNames={maintenance_reserve_encroachment:'維修預留侵入',road_clearance_reservation:'道路預留淨空',wall_penetration_pending:'穿牆待設計',support_spacing_candidate:'支撐間距',unresolved_port:'待確認介面'};for(const q of data.issues.slice().sort((a,b)=>Number(b.priority==='high')-Number(a.priority==='high'))){const opt=document.createElement('option');opt.value=q.id;opt.textContent=q.id+' '+(issueNames[q.kind]||q.kind)+' '+(q.network||'');$('issues').append(opt)}$('issueFocus').onclick=()=>{const q=data.issues.find(x=>x.id===$('issues').value);if(!q||!q.point)return;applyPreset('校核');const [x,z]=data.origin_world_xz,p=new THREE.Vector3(q.point[0]+x,q.point[1],q.point[2]+z);controls.target.copy(p);camera.position.copy(p).add(new THREE.Vector3(12,10,15));controls.update();$('selection').textContent=q.id+'｜'+(issueNames[q.kind]||q.kind)+'｜'+(q.network||'')+'｜'+(q.equipment||q.port_id||'概念篩選警示');redraw()};$('sun').onclick=()=>{shadowOn=!shadowOn;if(!shadowOn)disableCSM();sun.castShadow=shadowOn;renderer.shadowMap.enabled=shadowOn;$('sun').classList.toggle('active',shadowOn);renderer.shadowMap.needsUpdate=true;redraw();if(shadowOn)enableCSM()};
  const canvas=renderer.domElement;canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,button:e.button};cancelHover();if(!locked){tip.hidden=true;hover=null;setHighlight(null)}motion()});canvas.addEventListener('pointermove',e=>{if(down||locked||e.buttons||e.pointerType==='touch'||interaction)return;lastPointer={x:e.clientX,y:e.clientY};scheduleHover()});
  canvas.addEventListener('pointerleave',()=>{cancelHover();if(!locked){hover=null;tip.hidden=true;setHighlight(null)}});canvas.addEventListener('pointercancel',()=>{down=null;cancelHover();if(!locked)clear();motion()});window.addEventListener('pointerup',()=>{if(down){down=null;motion()}});window.addEventListener('blur',()=>{down=null;cancelHover();if(!locked)clear();motion()});
  canvas.addEventListener('pointerup',e=>{const p=down;down=null;motion();if(!p||p.button!==0||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)return;const id=pick(e.clientX,e.clientY);if(!id){clear();return}locked=id;hover=id;setHighlight(id);$('selection').textContent=label(eq.get(id));showTip(id,e.clientX,e.clientY)});
@@ -119,7 +165,9 @@ async function start(){
    }catch(e){console.warn('AO unavailable',e);if(composer)composer.dispose();composer=null;aoFailed=true;redraw()}
  }
 
- window.kklRenderDiagnostics=()=>({...stats.summary(),profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
+ window.kklRenderDiagnostics=()=>({...stats.summary(),shadowMode,shadowCoverage,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
  console.info('KKL rendering lab',window.kklRenderDiagnostics());
+ // Allow initial full-site single-map rendering before optional cascade shader setup.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>enableCSM()));
 }
 start().catch(e=>{console.error(e);status.textContent='3D 載入失敗：'+e.message+'。可使用備援檢視器。'});
