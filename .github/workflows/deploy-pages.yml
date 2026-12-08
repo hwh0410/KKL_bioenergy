@@ -258,7 +258,9 @@ jobs:
           print('Public view audit: 2 current views; historical build artifacts excluded from Pages.')
           PY
           mkdir -p _site/render-lab
-          cp render-lab/index.html render-lab/viewer.js render-lab/performance.mjs render-lab/surface-style.js render-lab/landscape.js _site/render-lab/
+          cp render-lab/index.html render-lab/viewer.js render-lab/performance.mjs render-lab/surface-style.js render-lab/landscape.js render-lab/architecture.mjs _site/render-lab/
+          node --check render-lab/architecture.mjs
+          node render-lab/architecture.test.mjs
           cp render-lab/landscape.js /tmp/kkl-landscape.mjs
           node --check /tmp/kkl-landscape.mjs
           python3 analysis/audit_landscape_nodes.py _site/data/biogas-study-v2.4.0/model.glb.gz

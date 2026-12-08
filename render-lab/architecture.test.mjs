@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {architecturalKind as k} from './architecture.mjs';
+assert.equal(k('V2.1.1 roofblue','roof'),'roof');
+assert.equal(k('V2.1.1 seam','roof'),'roofSeam');
+assert.equal(k('V2.1.1 cladding','walls'),'wall');
+assert.equal(k('V2.1.1 door','walls'),'door');
+assert.equal(k('V2.1.1 frameblue','frame'),'frame');
+assert.equal(k('Window band',null),'glass');
+assert.equal(k('Production buildings | warm gray',null),'masonry');
+assert.equal(k('V1.9 louver',null,true),null);
+assert.equal(k('KKL_EQ|A01|20','roof'),null);
+assert.equal(k('V1.9 gaspipe',null),null);
+assert.equal(k('Landscape | green',null),null);
+console.log('Architecture material classification tests passed');
