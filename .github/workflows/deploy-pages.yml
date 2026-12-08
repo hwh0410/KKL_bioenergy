@@ -258,7 +258,9 @@ jobs:
           print('Public view audit: 2 current views; historical build artifacts excluded from Pages.')
           PY
           mkdir -p _site/render-lab
-          cp render-lab/index.html render-lab/viewer.js render-lab/performance.mjs _site/render-lab/
+          cp render-lab/index.html render-lab/viewer.js render-lab/performance.mjs render-lab/surface-style.js _site/render-lab/
+          cp render-lab/surface-style.js /tmp/kkl-surface-style.mjs
+          node --check /tmp/kkl-surface-style.mjs
           node render-lab/performance.test.mjs
           cp render-lab/viewer.js /tmp/kkl-render-lab.mjs
           node --check /tmp/kkl-render-lab.mjs
