@@ -256,6 +256,12 @@ jobs:
               assert (site/href[2:]).is_file(), href
           print('Public view audit: 2 current views; historical build artifacts excluded from Pages.')
           PY
+          mkdir -p _site/render-lab
+          cp render-lab/index.html render-lab/viewer.js _site/render-lab/
+          cp render-lab/viewer.js /tmp/kkl-render-lab.mjs
+          node --check /tmp/kkl-render-lab.mjs
+          test -s _site/render-lab/index.html
+          test -s _site/data/biogas-study-v2.4.0/model.glb.gz
           touch _site/.nojekyll
           find _site -type f | sort
       - name: Upload GitHub Pages artifact
