@@ -8,6 +8,7 @@ import {enhanceTrees} from './landscape.js?v=267';
 import {layerVisibility} from './stable-lod.mjs?v=267';
 import {enhanceArchitecture} from './architecture.mjs?v=264';
 import {createOutdoorSky,skySettings} from './outdoor-sky.mjs?v=265';
+import {loadPhotographicSky,skyModes} from './photo-sky.mjs?v=268';
 import {captureDimensions,fitDistance} from './presentation.mjs?v=266';
 const $=id=>document.getElementById(id),view=$('view'),status=$('status'),tip=$('tip');
 const rootURL='../data/biogas-study-v2.4.0/';
@@ -18,7 +19,7 @@ let renderer,controls,model,camera,sun,raf=0,locked=null,hover=null,down=null,la
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),eq=new Map(),eqMeshes=new Map(),nodeMap=new Map(),materialsOriginal=new Map();
 let groups={},allBounds,center,span,composer=null,aoPass=null,hoverFrame=0,aoFailed=false;
 let csm=null,shadowMode='full-site',shadowCoverage=null,csmCameraKey='',csmOriginalChunks=null,csmMaterials=new Set(),shadowFar=500;
-const sunVector=new THREE.Vector3(100,165,80).normalize();
+const sunVector=new THREE.Vector3(100,165,80).normalize(),proceduralSun=sunVector.clone();
 let landscape=null,exporting=false,lastCapture=null;
 let currentView='plant';
 let engineeringData=null,originalGlb=null,layerChecks=new Map(),presetButtons=new Map(),labelButtons=new Map();
@@ -143,8 +144,8 @@ async function exportImage(){
    renderer.setPixelRatio(ratio);renderer.setSize(previous.x,previous.y,false);camera.aspect=previousAspect;camera.updateProjectionMatrix();csmCameraKey='';redraw()
   }
   const blob=await blobPromise,u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
-  a.download='KKL_V2.6.7_'+currentView+'_'+width+'x'+height+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
-  lastCapture={width,height,bytes:blob.size,view:currentView,mode:'native-render'};status.textContent='V2.6.7｜PNG 已產生 '+width+' × '+height+' px';
+  a.download='KKL_V2.6.8_'+currentView+'_'+width+'x'+height+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  lastCapture={width,height,bytes:blob.size,view:currentView,mode:'native-render'};status.textContent='V2.6.8｜PNG 已產生 '+width+' × '+height+' px';
  }catch(e){console.warn('Capture failed',e);status.textContent='PNG 輸出失敗：'+e.message}
  finally{exporting=false;button.disabled=false;button.textContent=oldText}
 }
@@ -195,7 +196,7 @@ async function start(){
    }
  }catch(e){console.warn('Outdoor reflection fallback',e);const room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.04).texture;room.dispose();skyAudit.reflection='room-fallback';scene.background=new THREE.Color('#dceaf5')}
  scene.environmentIntensity=skyConfig.environment;renderer.toneMappingExposure=skyConfig.exposure;pmrem.dispose();
- scene.add(new THREE.HemisphereLight(skyConfig.skyLight,skyConfig.groundLight,skyConfig.hemisphere));sun=new THREE.DirectionalLight(skyConfig.sunColor,skyConfig.sunIntensity);sun.castShadow=shadowOn;scene.add(sun,sun.target);$('sun').classList.toggle('active',shadowOn);
+ const hemisphere=new THREE.HemisphereLight(skyConfig.skyLight,skyConfig.groundLight,skyConfig.hemisphere);scene.add(hemisphere);sun=new THREE.DirectionalLight(skyConfig.sunColor,skyConfig.sunIntensity);sun.castShadow=shadowOn;scene.add(sun,sun.target);$('sun').classList.toggle('active',shadowOn);
  status.textContent='下載工程模型與設備資料…';
  const [mr,dr]=await Promise.all([fetch(rootURL+'model.glb.gz'),fetch(rootURL+'visual-data.json')]);if(!mr.ok||!dr.ok)throw Error('模型或資料下載失敗 HTTP '+mr.status+'/'+dr.status);
  const data=await dr.json();engineeringData=data;for(const e of data.equipment)eq.set(e.id,e);
@@ -253,7 +254,39 @@ async function start(){
  canvas.addEventListener('pointerleave',()=>{cancelHover();if(!locked){hover=null;tip.hidden=true;setHighlight(null)}});canvas.addEventListener('pointercancel',()=>{down=null;cancelHover();if(!locked)clear();motion()});window.addEventListener('pointerup',()=>{if(down){down=null;motion()}});window.addEventListener('blur',()=>{down=null;cancelHover();if(!locked)clear();motion()});
  canvas.addEventListener('pointerup',e=>{const p=down;down=null;motion();if(!p||p.button!==0||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)return;const id=pick(e.clientX,e.clientY);if(!id){clear();return}locked=id;hover=id;setHighlight(id);$('selection').textContent=label(eq.get(id));showTip(id,e.clientX,e.clientY)});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;status.textContent='GPU 渲染內容遺失，請重新載入或使用備援檢視器。'});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;down=null}else if(!contextLost){interaction=false;setRatio(profile.stillDpr);redraw()}});
- status.textContent='V2.6.7｜自然天空・展示視角・PNG 輸出';
+ status.textContent='V2.6.8｜程序化天空・展示視角・PNG 輸出';
+ const fallback={background:scene.background,environment:scene.environment,backgroundIntensity:scene.backgroundIntensity,environmentIntensity:scene.environmentIntensity};
+ let skyRequest=0,activePhoto=null;
+ const skySelect=$('skyMode');
+ async function setSky(mode){
+  const token=++skyRequest;skySelect.value=mode;
+  if(mode==='simple'){
+   if(csm)disableCSM();
+   scene.background=fallback.background;scene.environment=fallback.environment;scene.backgroundIntensity=fallback.backgroundIntensity;scene.environmentIntensity=fallback.environmentIntensity;
+   sunVector.copy(proceduralSun);sun.color.set(skyConfig.sunColor);sun.intensity=skyConfig.sunIntensity;
+   if(activePhoto){activePhoto.dispose();activePhoto=null}
+   Object.assign(skyAudit,{mode:'simple',background:'procedural',reflection:'procedural',asset:null,sunDirection:sunVector.toArray(),loading:false});
+   fitWholeSiteShadow();tuneShadow(sun);renderer.shadowMap.needsUpdate=true;status.textContent='V2.6.8｜簡潔天空・全廠日照';redraw();enableCSM();return
+  }
+  if(!skyModes[mode])return;
+  skyAudit.loading=true;status.textContent='V2.6.8｜載入真實天空中…';
+  try{
+   const photo=await loadPhotographicSky({THREE,renderer,mode,high:profile.tier==='quality'});
+   if(token!==skyRequest||contextLost){photo.dispose();return}
+   if(csm)disableCSM();
+   const previous=activePhoto;
+   scene.background=photo.background;scene.environment=photo.environment;scene.backgroundIntensity=photo.backgroundIntensity;scene.environmentIntensity=.82;
+   sunVector.copy(photo.direction);sun.color.set(skyModes[mode].sunColor);sun.intensity=skyModes[mode].sunIntensity;
+   activePhoto=photo;if(previous)previous.dispose();
+   Object.assign(skyAudit,{mode,background:'photographic HDRI',reflection:'HDRI PMREM',asset:skyModes[mode].asset,sunDirection:sunVector.toArray(),backgroundWidth:photo.width,loading:false});
+   fitWholeSiteShadow();tuneShadow(sun);renderer.shadowMap.needsUpdate=true;
+   status.textContent='V2.6.8｜'+skyModes[mode].label+'・全廠日照';redraw();enableCSM()
+  }catch(e){if(token!==skyRequest)return;console.warn('Photographic sky fallback',e);await setSky('simple');status.textContent='V2.6.8｜HDRI 載入失敗，已使用簡潔天空';skyAudit.error=String(e.message||e)}
+ }
+ skySelect.disabled=false;skySelect.onchange=()=>setSky(skySelect.value);
+ const requestedSky=renderOptions.get('sky');
+ const initialSky=requestedSky==='original'||requestedSky==='simple'?'simple':requestedSky==='morning'?'morning':'clear';
+ skySelect.value=initialSky;requestAnimationFrame(()=>setSky(initialSky));
  // Optional AO is loaded only after the base viewer works; failure cannot block initial display.
  if(profile.ao&&renderOptions.get('ao')==='on'){
    try{
@@ -265,11 +298,11 @@ async function start(){
      composer.addPass(new RenderPass(scene,camera));
      aoPass=new SSAOPass(scene,camera,Math.round(w*profile.aoDpr),Math.round(h*profile.aoDpr),16);aoPass.kernelRadius=3;aoPass.minDistance=.003;aoPass.maxDistance=.025;
      composer.addPass(aoPass);composer.addPass(new OutputPass());composer.addPass(new SMAAPass());
-     status.textContent='V2.6.7｜自然天空・AO 測試模式';redraw();
+     status.textContent='V2.6.8｜自然天空・AO 測試模式';redraw();
    }catch(e){console.warn('AO unavailable',e);if(composer)composer.dispose();composer=null;aoFailed=true;redraw()}
  }
 
- window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.7',currentView,lastCapture,skyAudit,skyConfig,architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
+ window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.8',currentView,lastCapture,skyAudit,skyConfig,architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:eq.size,pickable:eqMeshes.size,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
  console.info('KKL rendering lab',window.kklRenderDiagnostics());
  // Allow initial full-site single-map rendering before optional cascade shader setup.
  requestAnimationFrame(()=>requestAnimationFrame(()=>enableCSM()));
