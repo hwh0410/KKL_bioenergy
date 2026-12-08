@@ -31,7 +31,7 @@ out=struct.pack('<4sIII',b'glTF',2,20+len(payload)+len(binary),len(payload))+str
 (root/'model.glb.gz').write_bytes(gzip.compress(out,mtime=0))
 # Locally generated Radiance HDR, no external asset/network dependency.
 W,H=256,128
-sun=(.54,.78,.31);norm=math.sqrt(sum(v*v for v in sun));sun=tuple(v/norm for v in sun)
+sun=(.57,.76,.31);norm=math.sqrt(sum(v*v for v in sun));sun=tuple(v/norm for v in sun)
 def rgbe(rgb):
     v=max(rgb)
     if v<1e-30:return (0,0,0,0)
@@ -44,16 +44,16 @@ with (root/'daylight.hdr').open('wb') as f:
         for x in range(W):
             phi=2*math.pi*(x+.5)/W;d=(math.sin(theta)*math.cos(phi),math.cos(theta),math.sin(theta)*math.sin(phi))
             up=d[1];a=max(0,up);dot=max(0,sum(u*v for u,v in zip(d,sun)))
-            sky=(.30+.17*a,.40+.18*a,.53+.22*a) if up>=0 else (.15,.16,.16)
+            sky=(.40+.18*a,.45+.17*a,.53+.20*a) if up>=0 else (.22,.20,.17)
             # Broad directional lobe plus compact bright sun for metallic reflections.
-            lobe=2.4*dot**18+22*dot**450
-            row.append(rgbe(tuple(sky[i]+lobe*c for i,c in enumerate((1.,.92,.79)))))
+            lobe=2.8*dot**18+24*dot**450
+            row.append(rgbe(tuple(sky[i]+lobe*c for i,c in enumerate((1.,.88,.71)))))
         f.write(bytes((2,2,W>>8,W&255)))
         for c in range(4):
             for start in range(0,W,128):
                 seq=bytes(p[c] for p in row[start:start+128]);f.write(bytes((len(seq),)));f.write(seq)
 for name in ('layout.json','ports.json','process-links.json','layout-overview.svg','underground-plan.svg','rack-plan.svg','qa-plan.svg','issues.json','routes.json','support-bridge-report.json'):shutil.copyfile(base/name,root/name)
-data=json.loads((base/'visual-data.json').read_text());data['version']='2.4.0';(root/'visual-data.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
-qa=json.loads((base/'qa.json').read_text());qa.update(version='2.4.0',render_materials_updated=changed,engineering_geometry_unchanged=True,environment='procedural directional HDR daylight; not measured site lighting')
+data=json.loads((base/'visual-data.json').read_text());data['version']='2.4.0a';(root/'visual-data.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))
+qa=json.loads((base/'qa.json').read_text());qa.update(version='2.4.0a',render_materials_updated=changed,engineering_geometry_unchanged=True,environment='procedural warm clear-sky HDR daylight; not measured site lighting')
 (root/'qa.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2))
 print('V2.4.0 QA',json.dumps(dict(materials_updated=changed,geometry_unchanged=True,hdr_size=[W,H])))
