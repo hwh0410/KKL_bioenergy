@@ -208,6 +208,10 @@ jobs:
           test -s data/biogas-study-v2.3.6/model.glb.gz
           python3 -m json.tool data/biogas-study-v2.3.6/visual-data.json > /dev/null
           test -s data/biogas-study-v2.3.6/qa.json
+          python3 data/biogas-study-v2.4.0/build-model.py
+          test -s data/biogas-study-v2.4.0/model.glb.gz
+          test -s data/biogas-study-v2.4.0/daylight.hdr
+          test -s data/biogas-study-v2.4.0/qa.json
           python3 - <<'PY'
           from pathlib import Path
           s=Path('index.html').read_text()
@@ -229,8 +233,8 @@ jobs:
           import shutil, re
           site=Path('_site')
           data=site/'data'
-          latest=data/'biogas-study-v2.3.6'
-          allowed={'model.glb.gz','visual-data.json','qa.json','issues.json','routes.json','ports.json','layout.json','process-links.json','layout-overview.svg','underground-plan.svg','rack-plan.svg','qa-plan.svg','support-bridge-report.json'}
+          latest=data/'biogas-study-v2.4.0'
+          allowed={'daylight.hdr','model.glb.gz','visual-data.json','qa.json','issues.json','routes.json','ports.json','layout.json','process-links.json','layout-overview.svg','underground-plan.svg','rack-plan.svg','qa-plan.svg','support-bridge-report.json'}
           for p in data.iterdir():
               if p!=latest:
                   shutil.rmtree(p) if p.is_dir() else p.unlink()
@@ -247,7 +251,7 @@ jobs:
                   shutil.rmtree(p) if p.is_dir() else p.unlink()
           page=(site/'index.html').read_text()
           select=re.search(r'<select id="mapMode"[^>]*>(.*?)</select>',page,re.S).group(1)
-          assert re.findall(r'<option value="([^"]+)"',select)==['biogasV236','c04massing']
+          assert re.findall(r'<option value="([^"]+)"',select)==['biogasV240','c04massing']
           for href in re.findall(r'href="(\./[^"]+)"',page.split('<script>')[0]):
               assert (site/href[2:]).is_file(), href
           print('Public view audit: 2 current views; historical build artifacts excluded from Pages.')
