@@ -42,3 +42,51 @@ export function createEntranceLandmark(THREE,renderer){
  // Keep engineering equipment count separate; landmark is a selectable display overlay.
  return {group,pickMeshes,audit:{id:LANDMARK.id,anchor:[LANDMARK.x,-.24,LANDMARK.z],bottleHeightM:LANDMARK.height,bottleCount:2,bottleCenterSpacingM:LANDMARK.bottleSpacing,scale:LANDMARK.scale,yawDegrees:LANDMARK.yawDegrees,roadEnvelope:landmarkEnvelope(),placement:'C04 south/east road bounds, concept estimate',logo:'simplified trace of supplied logo',originalGLBChanged:false,roadClearanceVerified:false}}
 }
+
+// Match both members of each named original tree, then test the union of their
+// horizontal bounds against the rotated landmark's individual component footprints.
+// Conservative crown disk: a tree is removed as a pair, never just its canopy.
+export function overlappingTreeKeys(trees,components){
+ const keys=[];
+ for(const [key,tree] of trees){
+  const {x,z,radius}=tree;
+  if(components.some(c=>{
+   const dx=x-c.x,dz=z-c.z,cos=Math.cos(c.yaw),sin=Math.sin(c.yaw);
+   const u=cos*dx-sin*dz,v=sin*dx+cos*dz;
+   const a=Math.max(0,Math.abs(u)-c.halfX),b=Math.max(0,Math.abs(v)-c.halfZ);
+   return a*a+b*b<=radius*radius
+  }))keys.push(key);
+ }
+ return keys;
+}
+export function removeEntranceOverlappingTrees({THREE,meshes,bounds,entrance}){
+ const pairs=new Map();
+ for(const o of meshes){
+  if(o.userData.equipmentId)continue;
+  const match=o.name.match(/^(Context[ _]+)?Tree[ _]+(trunk|canopy|crown)[ _|]*(\d+)(?:\.\d+)?$/i);
+  if(!match)continue;
+  const box=bounds.get(o);if(!box)continue;
+  const key=(match[1]?'context':'site')+':'+Number(match[3]);
+  if(!pairs.has(key))pairs.set(key,{nodes:[],box:new THREE.Box3()});
+  const t=pairs.get(key);t.nodes.push(o);t.box.union(box);
+ }
+ const trees=new Map();
+ for(const [key,t] of pairs){
+  const c=t.box.getCenter(new THREE.Vector3()),d=t.box.getSize(new THREE.Vector3());
+  trees.set(key,{x:c.x,z:c.z,radius:Math.hypot(d.x,d.z)/2})
+ }
+ const yaw=LANDMARK.yawDegrees*Math.PI/180,components=[];
+ // Use component-local AABBs, transformed into oriented horizontal rectangles.
+ // Labels are excluded; the island, bottles, wall, garden, water and hedge count.
+ for(const o of entrance.pickMeshes){
+  if(!o.geometry||/lettering|bilingual sign|Logo flowerbed/i.test(o.name))continue;
+  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+  o.updateMatrix();
+  const box=o.geometry.boundingBox.clone().applyMatrix4(o.matrix),c=box.getCenter(new THREE.Vector3()),d=box.getSize(new THREE.Vector3());
+  const w=entrance.group.localToWorld(c.clone());
+  components.push({x:w.x,z:w.z,halfX:d.x*LANDMARK.scale/2,halfZ:d.z*LANDMARK.scale/2,yaw})
+ }
+ const removedKeys=overlappingTreeKeys(trees,components),removed=new Set();
+ for(const key of removedKeys)for(const o of pairs.get(key).nodes){o.visible=false;o.castShadow=false;removed.add(o)}
+ return {removed,audit:{method:'tree paired trunk/canopy bounds versus oriented component envelopes',candidateTrees:pairs.size,removedTrees:removedKeys.length,removedKeys,removedMeshes:[...removed].map(o=>o.name),exactTriangleCollision:false}}
+}

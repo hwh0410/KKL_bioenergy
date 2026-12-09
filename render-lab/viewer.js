@@ -9,7 +9,7 @@ import {layerVisibility} from './stable-lod.mjs?v=267';
 import {enhanceArchitecture} from './architecture.mjs?v=264';
 import {createOutdoorSky,skySettings} from './outdoor-sky.mjs?v=265';
 import {loadPhotographicSky,skyModes} from './photo-sky.mjs?v=268';
-import {createEntranceLandmark,LANDMARK} from './entrance-landmark.mjs?v=269a';
+import {createEntranceLandmark,LANDMARK,removeEntranceOverlappingTrees} from './entrance-landmark.mjs?v=269b';
 import {captureDimensions,fitDistance} from './presentation.mjs?v=266';
 const $=id=>document.getElementById(id),view=$('view'),status=$('status'),tip=$('tip');
 const rootURL='../data/biogas-study-v2.4.0/';
@@ -147,8 +147,8 @@ async function exportImage(){
    renderer.setPixelRatio(ratio);renderer.setSize(previous.x,previous.y,false);camera.aspect=previousAspect;camera.updateProjectionMatrix();csmCameraKey='';redraw()
   }
   const blob=await blobPromise,u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
-  a.download='KKL_V2.6.9a_'+currentView+'_'+width+'x'+height+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
-  lastCapture={width,height,bytes:blob.size,view:currentView,mode:'native-render'};status.textContent='V2.6.9a｜PNG 已產生 '+width+' × '+height+' px';
+  a.download='KKL_V2.6.9b_'+currentView+'_'+width+'x'+height+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  lastCapture={width,height,bytes:blob.size,view:currentView,mode:'native-render'};status.textContent='V2.6.9b｜PNG 已產生 '+width+' × '+height+' px';
  }catch(e){console.warn('Capture failed',e);status.textContent='PNG 輸出失敗：'+e.message}
  finally{exporting=false;button.disabled=false;button.textContent=oldText}
 }
@@ -248,7 +248,9 @@ async function start(){
  // Visual-only material pass; original GLB buffer remains the download source.
  const styleAudit=renderOptions.get('materials')==='original'?{disabled:true}:enhanceSurfaces({THREE,renderer,meshes:rayMeshes.filter(o=>o.userData.equipmentId!==LANDMARK.id),bounds:meshBounds,sourceMaterials:gltf.parser.json.materials||[]});
  const architectureAudit=renderOptions.get('architecture')==='original'?{disabled:true}:enhanceArchitecture({THREE,meshes:rayMeshes.filter(o=>o.userData.equipmentId!==LANDMARK.id),bounds:meshBounds,nodeMap,groups,model});
- if(renderOptions.get('trees')!=='original'){try{landscape=enhanceTrees({THREE,model,meshes:rayMeshes,bounds:meshBounds});}catch(e){console.warn('Landscape enhancement skipped',e)}}
+ const entranceTreeCleanup=removeEntranceOverlappingTrees({THREE,meshes:rayMeshes,bounds:meshBounds,entrance});
+ entrance.audit.treeCleanup=entranceTreeCleanup.audit;
+ if(renderOptions.get('trees')!=='original'){try{landscape=enhanceTrees({THREE,model,meshes:rayMeshes.filter(o=>!entranceTreeCleanup.removed.has(o)),bounds:meshBounds});}catch(e){console.warn('Landscape enhancement skipped',e)}}
  $('entranceLayer').onchange=e=>{entrance.group.visible=e.target.checked;clear();refreshPickList();renderer.shadowMap.needsUpdate=true;redraw()};$('entranceFocus').onclick=()=>showView('entrance');
  setLayers();for(const name of ['展示','製程','校核','全部']){const b=document.createElement('button');b.textContent=name;b.onclick=()=>applyPreset(name);$('presets').append(b);presetButtons.set(name,b)}applyPreset('製程');refreshPickList();allBounds=new THREE.Box3().setFromObject(model);center=plantCenter;span=140;
  fit();renderer.shadowMap.needsUpdate=true;redraw();
@@ -259,7 +261,7 @@ async function start(){
  canvas.addEventListener('pointerleave',()=>{cancelHover();if(!locked){hover=null;tip.hidden=true;setHighlight(null)}});canvas.addEventListener('pointercancel',()=>{down=null;cancelHover();if(!locked)clear();motion()});window.addEventListener('pointerup',()=>{if(down){down=null;motion()}});window.addEventListener('blur',()=>{down=null;cancelHover();if(!locked)clear();motion()});
  canvas.addEventListener('pointerup',e=>{const p=down;down=null;motion();if(!p||p.button!==0||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)return;const id=pick(e.clientX,e.clientY);if(!id){clear();return}locked=id;hover=id;setHighlight(id);$('selection').textContent=label(eq.get(id));showTip(id,e.clientX,e.clientY)});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;status.textContent='GPU 渲染內容遺失，請重新載入或使用備援檢視器。'});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;down=null}else if(!contextLost){interaction=false;setRatio(profile.stillDpr);redraw()}});
- status.textContent='V2.6.9a｜程序化天空・展示視角・PNG 輸出';
+ status.textContent='V2.6.9b｜程序化天空・展示視角・PNG 輸出';
  const fallback={background:scene.background,environment:scene.environment,backgroundIntensity:scene.backgroundIntensity,environmentIntensity:scene.environmentIntensity};
  let skyRequest=0,activePhoto=null;
  const skySelect=$('skyMode');
@@ -271,10 +273,10 @@ async function start(){
    sunVector.copy(proceduralSun);sun.color.set(skyConfig.sunColor);sun.intensity=skyConfig.sunIntensity;
    if(activePhoto){activePhoto.dispose();activePhoto=null}
    Object.assign(skyAudit,{mode:'simple',background:'procedural',reflection:'procedural',asset:null,sunDirection:sunVector.toArray(),loading:false});
-   fitWholeSiteShadow();tuneShadow(sun);renderer.shadowMap.needsUpdate=true;status.textContent='V2.6.9a｜簡潔天空・全廠日照';redraw();enableCSM();return
+   fitWholeSiteShadow();tuneShadow(sun);renderer.shadowMap.needsUpdate=true;status.textContent='V2.6.9b｜簡潔天空・全廠日照';redraw();enableCSM();return
   }
   if(!skyModes[mode])return;
-  skyAudit.loading=true;status.textContent='V2.6.9a｜載入真實天空中…';
+  skyAudit.loading=true;status.textContent='V2.6.9b｜載入真實天空中…';
   try{
    const photo=await loadPhotographicSky({THREE,renderer,mode,high:profile.tier==='quality'});
    if(token!==skyRequest||contextLost){photo.dispose();return}
@@ -285,8 +287,8 @@ async function start(){
    activePhoto=photo;if(previous)previous.dispose();
    Object.assign(skyAudit,{mode,background:'photographic HDRI',reflection:'HDRI PMREM',asset:skyModes[mode].asset,sunDirection:sunVector.toArray(),backgroundWidth:photo.width,loading:false});
    fitWholeSiteShadow();tuneShadow(sun);renderer.shadowMap.needsUpdate=true;
-   status.textContent='V2.6.9a｜'+skyModes[mode].label+'・全廠日照';redraw();enableCSM()
-  }catch(e){if(token!==skyRequest)return;console.warn('Photographic sky fallback',e);await setSky('simple');status.textContent='V2.6.9a｜HDRI 載入失敗，已使用簡潔天空';skyAudit.error=String(e.message||e)}
+   status.textContent='V2.6.9b｜'+skyModes[mode].label+'・全廠日照';redraw();enableCSM()
+  }catch(e){if(token!==skyRequest)return;console.warn('Photographic sky fallback',e);await setSky('simple');status.textContent='V2.6.9b｜HDRI 載入失敗，已使用簡潔天空';skyAudit.error=String(e.message||e)}
  }
  skySelect.disabled=false;skySelect.onchange=()=>setSky(skySelect.value);
  const requestedSky=renderOptions.get('sky');
@@ -303,11 +305,11 @@ async function start(){
      composer.addPass(new RenderPass(scene,camera));
      aoPass=new SSAOPass(scene,camera,Math.round(w*profile.aoDpr),Math.round(h*profile.aoDpr),16);aoPass.kernelRadius=3;aoPass.minDistance=.003;aoPass.maxDistance=.025;
      composer.addPass(aoPass);composer.addPass(new OutputPass());composer.addPass(new SMAAPass());
-     status.textContent='V2.6.9a｜自然天空・AO 測試模式';redraw();
+     status.textContent='V2.6.9b｜自然天空・AO 測試模式';redraw();
    }catch(e){console.warn('AO unavailable',e);if(composer)composer.dispose();composer=null;aoFailed=true;redraw()}
  }
 
- window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.9a',landmarkAudit:entrance?.audit,currentView,lastCapture,skyAudit,skyConfig,architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:engineeringData.equipment.length,pickable:eqMeshes.size-1,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
+ window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.9b',landmarkAudit:entrance?.audit,currentView,lastCapture,skyAudit,skyConfig,architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:engineeringData.equipment.length,pickable:eqMeshes.size-1,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
  console.info('KKL rendering lab',window.kklRenderDiagnostics());
  // Allow initial full-site single-map rendering before optional cascade shader setup.
  requestAnimationFrame(()=>requestAnimationFrame(()=>enableCSM()));
