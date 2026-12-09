@@ -10,6 +10,7 @@ import {enhanceArchitecture} from './architecture.mjs?v=264';
 import {createOutdoorSky,skySettings} from './outdoor-sky.mjs?v=265';
 import {loadPhotographicSky,skyModes} from './photo-sky.mjs?v=268';
 import {createEntranceLandmark,LANDMARK,removeEntranceOverlappingTrees} from './entrance-landmark.mjs?v=269b';
+import {createWelcomeGarden,GARDEN} from './welcome-garden.mjs?v=270';
 import {captureDimensions,fitDistance} from './presentation.mjs?v=266';
 const $=id=>document.getElementById(id),view=$('view'),status=$('status'),tip=$('tip');
 const rootURL='../data/biogas-study-v2.4.0/';
@@ -21,7 +22,7 @@ const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),eq=new Map(),eqMeshes=
 let groups={},allBounds,center,span,composer=null,aoPass=null,hoverFrame=0,aoFailed=false;
 let csm=null,shadowMode='full-site',shadowCoverage=null,csmCameraKey='',csmOriginalChunks=null,csmMaterials=new Set(),shadowFar=500;
 const sunVector=new THREE.Vector3(100,165,80).normalize(),proceduralSun=sunVector.clone();
-let landscape=null,entrance=null,exporting=false,lastCapture=null;
+let landscape=null,entrance=null,welcomeGarden=null,exporting=false,lastCapture=null;
 let currentView='plant';
 let engineeringData=null,originalGlb=null,layerChecks=new Map(),presetButtons=new Map(),labelButtons=new Map();
 let profile,interaction=false,idleTimer=0,activeRatio=0,rayMeshes=[],visibleRayMeshes=[],contextLost=false,hoverTimer=0,lastPickAt=0;
@@ -98,14 +99,14 @@ function scheduleHover(){if(hoverFrame||hoverTimer||!lastPointer||interaction||d
  hoverFrame=requestAnimationFrame(()=>{hoverFrame=0;const p=lastPointer;if(!p||locked||down||interaction)return;lastPickAt=performance.now();const id=pick(p.x,p.y);if(id!==hover){hover=id;setHighlight(id)}showTip(id,p.x,p.y);renderer.domElement.style.cursor=id?'pointer':'grab'})
 }
 function visible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
-function label(e){if(e?.id===LANDMARK.id)return '金寧廠入口雙酒瓶地標｜桃園路 × 盤果路｜瓶高約 30 m（概念估計）';return e.id+'｜'+e.name+'｜'+e.zone+' 區｜'+e.size_m.map(v=>Number(v.toFixed(2))).join(' × ')+' m｜'+e.ports+' 個概念介面'+(e.operation?'｜'+e.operation:'')}
+function label(e){if(e?.id===GARDEN.id)return '迎賓水池—S 型水道—寶月新泉｜照片導向景觀重建（概念）';if(e?.id===LANDMARK.id)return '金寧廠入口雙酒瓶地標｜桃園路 × 盤果路｜瓶高約 30 m（概念估計）';return e.id+'｜'+e.name+'｜'+e.zone+' 區｜'+e.size_m.map(v=>Number(v.toFixed(2))).join(' × ')+' m｜'+e.ports+' 個概念介面'+(e.operation?'｜'+e.operation:'')}
 function setHighlight(id){for(const [m,c] of materialsOriginal)m.emissive.copy(c);materialsOriginal.clear();if(id){for(const mesh of eqMeshes.get(id)||[]){for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material]){if(!m?.emissive||materialsOriginal.has(m))continue;materialsOriginal.set(m,m.emissive.clone());m.emissive.setRGB(.025,.13,.15)}}}redraw()}
-function showTip(id,x,y){const e=eq.get(id);if(!e){tip.hidden=true;return}tip.replaceChildren();const title=document.createElement('strong');title.textContent=e.id+'｜'+e.name;if(id===LANDMARK.id)tip.append(title,document.createTextNode('桃園路 × 盤果路｜雙酒瓶、主牆與景觀花圃'),document.createElement('br'),document.createTextNode('視覺調整高度 30 m；位置待現地核對'));else tip.append(title,document.createTextNode(e.zone+' 區｜'+e.size_m.join(' × ')+' m'),document.createElement('br'),document.createTextNode(e.ports+' 個概念介面'+(e.operation?'｜'+e.operation:'')),document.createElement('br'),document.createTextNode(locked?'已鎖定｜點空白或 Esc 解除':'點擊鎖定'));tip.hidden=false;const r=view.getBoundingClientRect();tip.style.left=Math.max(5,Math.min(x-r.left+12,r.width-tip.offsetWidth-5))+'px';tip.style.top=Math.max(5,Math.min(y-r.top+12,r.height-tip.offsetHeight-5))+'px'}
+function showTip(id,x,y){const e=eq.get(id);if(!e){tip.hidden=true;return}tip.replaceChildren();const title=document.createElement('strong');title.textContent=e.id+'｜'+e.name;if(id===GARDEN.id)tip.append(title,document.createTextNode('圓池、卵石水道、木棧橋、旗桿及植栽'),document.createElement('br'),document.createTextNode('原模型位置保留；細節尺寸為概念值'));else if(id===LANDMARK.id)tip.append(title,document.createTextNode('桃園路 × 盤果路｜雙酒瓶、主牆與景觀花圃'),document.createElement('br'),document.createTextNode('視覺調整高度 30 m；位置待現地核對'));else tip.append(title,document.createTextNode(e.zone+' 區｜'+e.size_m.join(' × ')+' m'),document.createElement('br'),document.createTextNode(e.ports+' 個概念介面'+(e.operation?'｜'+e.operation:'')),document.createElement('br'),document.createTextNode(locked?'已鎖定｜點空白或 Esc 解除':'點擊鎖定'));tip.hidden=false;const r=view.getBoundingClientRect();tip.style.left=Math.max(5,Math.min(x-r.left+12,r.width-tip.offsetWidth-5))+'px';tip.style.top=Math.max(5,Math.min(y-r.top+12,r.height-tip.offsetHeight-5))+'px'}
 function clear(){locked=null;hover=null;tip.hidden=true;setHighlight(null);$('selection').textContent='滑鼠移至設備查看資訊，點擊鎖定。';}
 function pick(x,y){if(!model)return null;const r=renderer.domElement.getBoundingClientRect();mouse.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);const t=performance.now(),candidates=[];for(const mesh of visibleRayMeshes){const box=meshBounds.get(mesh);if(!box||ray.ray.intersectsBox(box))candidates.push(mesh)}
  const hits=ray.intersectObjects(candidates,false);stats.recordPick(performance.now()-t,candidates.length,visibleRayMeshes.length);for(const hit of hits){let id=hit.object.userData.equipmentId;return eq.has(id)?id:null}return null}
 function fit(top=false){if(!allBounds)return;currentView=top?'top':'plant';controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(top?0:span*.85,top?span*1.65:span*.82,top?.01:span*1.05));camera.near=1;camera.far=shadowFar;camera.updateProjectionMatrix();controls.update();redraw()}
-function focus(id){if(id===LANDMARK.id){showView('entrance');return}const e=eq.get(id);if(!e)return;currentView='equipment';locked=id;hover=id;setHighlight(id);$('selection').textContent=label(e);tip.hidden=true;const target=new THREE.Vector3(...e.target);const d=Math.max(...e.size_m)*2.8;controls.target.copy(target);camera.position.copy(target).add(new THREE.Vector3(d*.8,d*.55,d));controls.update();redraw()}
+function focus(id){if(id===GARDEN.id){showView('garden');return}if(id===LANDMARK.id){showView('entrance');return}const e=eq.get(id);if(!e)return;currentView='equipment';locked=id;hover=id;setHighlight(id);$('selection').textContent=label(e);tip.hidden=true;const target=new THREE.Vector3(...e.target);const d=Math.max(...e.size_m)*2.8;controls.target.copy(target);camera.position.copy(target).add(new THREE.Vector3(d*.8,d*.55,d));controls.update();redraw()}
 function showView(mode){
  if(!allBounds||!model)return;
  if(mode==='plant'||mode==='top'){fit(mode==='top');return}
@@ -120,6 +121,8 @@ function showView(mode){
   camera.far=Math.max(shadowFar,d+radius*2);camera.near=1;
  }else if(mode==='entrance'&&entrance){
   entrance.group.visible=true;$('entranceLayer').checked=true;refreshPickList();renderer.shadowMap.needsUpdate=true;const angle=LANDMARK.yawDegrees*Math.PI/180,offset=new THREE.Vector3(15,7.5,43).multiplyScalar(LANDMARK.scale).applyAxisAngle(new THREE.Vector3(0,1,0),angle);controls.target.set(LANDMARK.x,5.5*LANDMARK.scale,LANDMARK.z);camera.position.set(LANDMARK.x+offset.x,offset.y,LANDMARK.z+offset.z);camera.near=.2;camera.far=shadowFar;clear();$('selection').textContent=label(eq.get(LANDMARK.id));
+ }else if((mode==='garden'||mode==='garden-eye')&&welcomeGarden){
+  welcomeGarden.setVisible(true);$('gardenLayer').checked=true;refreshPickList();renderer.shadowMap.needsUpdate=true;const a=welcomeGarden.audit;controls.target.set(a.center[0],mode==='garden'?1:2,a.center[1]);if(mode==='garden'){camera.position.set(a.center[0]-88,112,a.center[1]-116)}else{camera.position.set(a.center[0]-9,2.2,a.welcome[1]-48)}camera.near=.2;camera.far=shadowFar;clear();$('selection').textContent=label(eq.get(GARDEN.id));
  }else if(mode==='ground'){
   // Conceptual viewing station on the western internal access road; not a verified pedestrian path.
   const [x,z]=engineeringData.origin_world_xz;
@@ -147,8 +150,8 @@ async function exportImage(){
    renderer.setPixelRatio(ratio);renderer.setSize(previous.x,previous.y,false);camera.aspect=previousAspect;camera.updateProjectionMatrix();csmCameraKey='';redraw()
   }
   const blob=await blobPromise,u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;
-  a.download='KKL_V2.6.9b_'+currentView+'_'+width+'x'+height+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
-  lastCapture={width,height,bytes:blob.size,view:currentView,mode:'native-render'};status.textContent='V2.6.9b｜PNG 已產生 '+width+' × '+height+' px';
+  a.download='KKL_V2.7.0_'+currentView+'_'+width+'x'+height+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  lastCapture={width,height,bytes:blob.size,view:currentView,mode:'native-render'};status.textContent='V2.7.0｜PNG 已產生 '+width+' × '+height+' px';
  }catch(e){console.warn('Capture failed',e);status.textContent='PNG 輸出失敗：'+e.message}
  finally{exporting=false;button.disabled=false;button.textContent=oldText}
 }
@@ -210,6 +213,11 @@ async function start(){
  model.traverse(o=>{const a=gltf.parser.associations.get(o);if(a?.nodes!==undefined)nodeMap.set(a.nodes,o);if(o.isMesh){if(o.userData.equipmentId!==LANDMARK.id){o.castShadow=true;o.receiveShadow=true;}const mats=Array.isArray(o.material)?o.material:[o.material];const named=mats.find(m=>m?.name?.startsWith('KKL_EQ|'));let id=named?.name.split('|')[1];if(!id){for(let p=o;p;p=p.parent){if(eq.has(p.userData?.id)){id=p.userData.id;break}}}if(eq.has(id)){o.userData.equipmentId=id;if(!eqMeshes.has(id))eqMeshes.set(id,[]);eqMeshes.get(id).push(o)}}});
  // Cover every model vertex including existing site and hidden engineering layers.
  entrance=createEntranceLandmark(THREE,renderer);model.add(entrance.group);eq.set(LANDMARK.id,{id:LANDMARK.id,name:'金寧廠入口雙酒瓶地標',position:[LANDMARK.x,18,LANDMARK.z],target:[LANDMARK.x,11,LANDMARK.z],size_m:[56,30,30],major:false});eqMeshes.set(LANDMARK.id,entrance.pickMeshes);
+ model.updateMatrixWorld(true);
+ try{
+  welcomeGarden=createWelcomeGarden(THREE,model,renderer);
+  if(welcomeGarden){model.add(welcomeGarden.group);const a=welcomeGarden.audit;eq.set(GARDEN.id,{id:GARDEN.id,name:'迎賓水池與 S 型水道',position:[a.center[0],4,a.center[1]],target:[a.center[0],2,a.center[1]],size_m:[73,12,140],major:false});eqMeshes.set(GARDEN.id,welcomeGarden.pickMeshes)}
+ }catch(e){console.warn('Welcome garden enhancement skipped',e)}
  model.updateMatrixWorld(true);allBounds=new THREE.Box3().setFromObject(model);
  const wholeSize=allBounds.getSize(new THREE.Vector3()),wholeDiagonal=wholeSize.length();
  // Aerial perspective only at distant site scale; never obscure the process view.
@@ -225,7 +233,7 @@ async function start(){
  const isRoofLayer=o=>{for(let p=o;p;p=p.parent)if(roofRoots.has(p))return true;return false};
  const cleanSurfaces=renderOptions.get('surfaces')!=='original';
  for(const o of rayMeshes){
-  geometryAudit.meshCount++;if(o.userData.equipmentId===LANDMARK.id)continue;if(!o.geometry.attributes.normal)geometryAudit.missingNormals++;
+  geometryAudit.meshCount++;if([LANDMARK.id,GARDEN.id].includes(o.userData.equipmentId))continue;if(!o.geometry.attributes.normal)geometryAudit.missingNormals++;
   const box=meshBounds.get(o);if(!box)continue;const d=box.getSize(new THREE.Vector3());
   if(d.x>=3&&d.z>=3&&d.y<=.15){o.castShadow=false;geometryAudit.flatReceivers++;flats.push({name:o.name||o.uuid,box})}
   const mats=Array.isArray(o.material)?o.material:[o.material];
@@ -246,11 +254,13 @@ async function start(){
   if(x>.1&&z>.1&&Math.abs(a.box.max.y-b.box.max.y)<.015)geometryAudit.nearCoplanarCandidates.push({a:a.name,b:b.name,overlapBoundsM2:+(x*z).toFixed(3),topDeltaM:+Math.abs(a.box.max.y-b.box.max.y).toFixed(5)})
  }
  // Visual-only material pass; original GLB buffer remains the download source.
- const styleAudit=renderOptions.get('materials')==='original'?{disabled:true}:enhanceSurfaces({THREE,renderer,meshes:rayMeshes.filter(o=>o.userData.equipmentId!==LANDMARK.id),bounds:meshBounds,sourceMaterials:gltf.parser.json.materials||[]});
- const architectureAudit=renderOptions.get('architecture')==='original'?{disabled:true}:enhanceArchitecture({THREE,meshes:rayMeshes.filter(o=>o.userData.equipmentId!==LANDMARK.id),bounds:meshBounds,nodeMap,groups,model});
+ const styleAudit=renderOptions.get('materials')==='original'?{disabled:true}:enhanceSurfaces({THREE,renderer,meshes:rayMeshes.filter(o=>![LANDMARK.id,GARDEN.id].includes(o.userData.equipmentId)),bounds:meshBounds,sourceMaterials:gltf.parser.json.materials||[]});
+ const architectureAudit=renderOptions.get('architecture')==='original'?{disabled:true}:enhanceArchitecture({THREE,meshes:rayMeshes.filter(o=>![LANDMARK.id,GARDEN.id].includes(o.userData.equipmentId)),bounds:meshBounds,nodeMap,groups,model});
  const entranceTreeCleanup=removeEntranceOverlappingTrees({THREE,meshes:rayMeshes,bounds:meshBounds,entrance});
  entrance.audit.treeCleanup=entranceTreeCleanup.audit;
- if(renderOptions.get('trees')!=='original'){try{landscape=enhanceTrees({THREE,model,meshes:rayMeshes.filter(o=>!entranceTreeCleanup.removed.has(o)),bounds:meshBounds});}catch(e){console.warn('Landscape enhancement skipped',e)}}
+ if(renderOptions.get('trees')!=='original'){try{landscape=enhanceTrees({THREE,model,meshes:rayMeshes.filter(o=>!entranceTreeCleanup.removed.has(o)&&!welcomeGarden?.removedTrees.has(o)),bounds:meshBounds});}catch(e){console.warn('Landscape enhancement skipped',e)}}
+ $('gardenLayer').disabled=!welcomeGarden;$('gardenFocus').disabled=!welcomeGarden;
+ $('gardenLayer').onchange=e=>{welcomeGarden?.setVisible(e.target.checked);clear();refreshPickList();renderer.shadowMap.needsUpdate=true;redraw()};$('gardenFocus').onclick=()=>showView('garden');
  $('entranceLayer').onchange=e=>{entrance.group.visible=e.target.checked;clear();refreshPickList();renderer.shadowMap.needsUpdate=true;redraw()};$('entranceFocus').onclick=()=>showView('entrance');
  setLayers();for(const name of ['展示','製程','校核','全部']){const b=document.createElement('button');b.textContent=name;b.onclick=()=>applyPreset(name);$('presets').append(b);presetButtons.set(name,b)}applyPreset('製程');refreshPickList();allBounds=new THREE.Box3().setFromObject(model);center=plantCenter;span=140;
  fit();renderer.shadowMap.needsUpdate=true;redraw();
@@ -261,7 +271,7 @@ async function start(){
  canvas.addEventListener('pointerleave',()=>{cancelHover();if(!locked){hover=null;tip.hidden=true;setHighlight(null)}});canvas.addEventListener('pointercancel',()=>{down=null;cancelHover();if(!locked)clear();motion()});window.addEventListener('pointerup',()=>{if(down){down=null;motion()}});window.addEventListener('blur',()=>{down=null;cancelHover();if(!locked)clear();motion()});
  canvas.addEventListener('pointerup',e=>{const p=down;down=null;motion();if(!p||p.button!==0||Math.hypot(e.clientX-p.x,e.clientY-p.y)>5)return;const id=pick(e.clientX,e.clientY);if(!id){clear();return}locked=id;hover=id;setHighlight(id);$('selection').textContent=label(eq.get(id));showTip(id,e.clientX,e.clientY)});
  window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;status.textContent='GPU 渲染內容遺失，請重新載入或使用備援檢視器。'});document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelHover();clearTimeout(idleTimer);if(raf)cancelAnimationFrame(raf);raf=0;down=null}else if(!contextLost){interaction=false;setRatio(profile.stillDpr);redraw()}});
- status.textContent='V2.6.9b｜程序化天空・展示視角・PNG 輸出';
+ status.textContent='V2.7.0｜程序化天空・展示視角・PNG 輸出';
  const fallback={background:scene.background,environment:scene.environment,backgroundIntensity:scene.backgroundIntensity,environmentIntensity:scene.environmentIntensity};
  let skyRequest=0,activePhoto=null;
  const skySelect=$('skyMode');
@@ -273,10 +283,10 @@ async function start(){
    sunVector.copy(proceduralSun);sun.color.set(skyConfig.sunColor);sun.intensity=skyConfig.sunIntensity;
    if(activePhoto){activePhoto.dispose();activePhoto=null}
    Object.assign(skyAudit,{mode:'simple',background:'procedural',reflection:'procedural',asset:null,sunDirection:sunVector.toArray(),loading:false});
-   fitWholeSiteShadow();tuneShadow(sun);renderer.shadowMap.needsUpdate=true;status.textContent='V2.6.9b｜簡潔天空・全廠日照';redraw();enableCSM();return
+   fitWholeSiteShadow();tuneShadow(sun);renderer.shadowMap.needsUpdate=true;status.textContent='V2.7.0｜簡潔天空・全廠日照';redraw();enableCSM();return
   }
   if(!skyModes[mode])return;
-  skyAudit.loading=true;status.textContent='V2.6.9b｜載入真實天空中…';
+  skyAudit.loading=true;status.textContent='V2.7.0｜載入真實天空中…';
   try{
    const photo=await loadPhotographicSky({THREE,renderer,mode,high:profile.tier==='quality'});
    if(token!==skyRequest||contextLost){photo.dispose();return}
@@ -287,8 +297,8 @@ async function start(){
    activePhoto=photo;if(previous)previous.dispose();
    Object.assign(skyAudit,{mode,background:'photographic HDRI',reflection:'HDRI PMREM',asset:skyModes[mode].asset,sunDirection:sunVector.toArray(),backgroundWidth:photo.width,loading:false});
    fitWholeSiteShadow();tuneShadow(sun);renderer.shadowMap.needsUpdate=true;
-   status.textContent='V2.6.9b｜'+skyModes[mode].label+'・全廠日照';redraw();enableCSM()
-  }catch(e){if(token!==skyRequest)return;console.warn('Photographic sky fallback',e);await setSky('simple');status.textContent='V2.6.9b｜HDRI 載入失敗，已使用簡潔天空';skyAudit.error=String(e.message||e)}
+   status.textContent='V2.7.0｜'+skyModes[mode].label+'・全廠日照';redraw();enableCSM()
+  }catch(e){if(token!==skyRequest)return;console.warn('Photographic sky fallback',e);await setSky('simple');status.textContent='V2.7.0｜HDRI 載入失敗，已使用簡潔天空';skyAudit.error=String(e.message||e)}
  }
  skySelect.disabled=false;skySelect.onchange=()=>setSky(skySelect.value);
  const requestedSky=renderOptions.get('sky');
@@ -305,11 +315,11 @@ async function start(){
      composer.addPass(new RenderPass(scene,camera));
      aoPass=new SSAOPass(scene,camera,Math.round(w*profile.aoDpr),Math.round(h*profile.aoDpr),16);aoPass.kernelRadius=3;aoPass.minDistance=.003;aoPass.maxDistance=.025;
      composer.addPass(aoPass);composer.addPass(new OutputPass());composer.addPass(new SMAAPass());
-     status.textContent='V2.6.9b｜自然天空・AO 測試模式';redraw();
+     status.textContent='V2.7.0｜自然天空・AO 測試模式';redraw();
    }catch(e){console.warn('AO unavailable',e);if(composer)composer.dispose();composer=null;aoFailed=true;redraw()}
  }
 
- window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.6.9b',landmarkAudit:entrance?.audit,currentView,lastCapture,skyAudit,skyConfig,architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:engineeringData.equipment.length,pickable:eqMeshes.size-1,layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
+ window.kklRenderDiagnostics=()=>({...stats.summary(),version:'2.7.0',landmarkAudit:entrance?.audit,gardenAudit:welcomeGarden?.audit,currentView,lastCapture,skyAudit,skyConfig,architectureAudit,landscapeAudit:landscape?.audit||{disabled:true},styleAudit,shadowMode,shadowCoverage,geometryAudit,shadowBias:sun.shadow.bias,normalBiasM:sun.shadow.normalBias,cascadeCount:csm?.cascades||0,cascadeMapSize:csm?.shadowMapSize||0,shadowFar,profile:{...profile},equipment:engineeringData.equipment.length,pickable:eqMeshes.size-1-(welcomeGarden?1:0),layerNodes:nodeMap.size,shadowResolution:size,aoEnabled:!!composer&&!aoFailed,interaction,rendererMemory:{...renderer.info.memory}});
  console.info('KKL rendering lab',window.kklRenderDiagnostics());
  // Allow initial full-site single-map rendering before optional cascade shader setup.
  requestAnimationFrame(()=>requestAnimationFrame(()=>enableCSM()));
