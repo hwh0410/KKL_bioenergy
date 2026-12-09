@@ -1,6 +1,8 @@
 // Photo-informed landscape reconstruction anchored to the actual C04 geometry.
 // Original GLB is preserved. The previous pools/channel are replaced only in the viewer.
 export const GARDEN=Object.freeze({id:'KKL-L02',welcomeRadius:36.4637,springRadius:11.0079,channelWidth:2.4,bridgeCount:3});
+// Lawn runs between the two existing circular plaza envelopes. Taper at both ends.
+export function lawnHalfWidth(u,L,wr,sr){if(u<wr*.67||u>L-sr*.65)return 0;return Math.min(19,Math.max(0,(u-wr*.67)*2.3),Math.max(0,(L-sr*.65-u)*2.3))}
 export function oldGardenKind(name){
  const n=String(name).replace(/_/g,' ');
  if(/Welcome plaza.*outer circular rim/i.test(n))return 'welcome';
@@ -67,6 +69,20 @@ export function createWelcomeGarden(THREE,model,renderer){
  for(const [source,m,name,offset] of [[found.channelBed,cream,'Original S-channel stone bed refined',.035],[found.channel,water,'Original S-channel water refined',.08]]){
   const g=source.geometry.clone();g.applyMatrix4(source.matrixWorld);g.translate(0,offset,0);const o=add(g,m,0,0,0,name);o.castShadow=false;
  }
+ // A continuous grass surface covers the middle visitor corridor, not the pools.
+ // Keep grass below the original raised channel and the bridge decks.
+ const lawnStart=wr*.67,lawnEnd=L-sr*.65,verts=[],uvs=[],indices=[],segments=100;
+ for(let i=0;i<=segments;i++){const u=lawnStart+(lawnEnd-lawnStart)*i/segments,h=lawnHalfWidth(u,L,wr,sr);
+  for(const v of [-h,h]){const x=w.x+tx*u+nx*v,z=w.z+tz*u+nz*v;verts.push(x,.105,z);uvs.push(x/11,z/11)}
+  if(i<segments){const a=i*2;indices.push(a,a+2,a+1,a+1,a+2,a+3)}
+ }
+ const lawnGeo=new THREE.BufferGeometry();lawnGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));lawnGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));lawnGeo.setIndex(indices);lawnGeo.computeVertexNormals();
+ // Low contrast seamless mottling, with mipmaps to avoid distant aliasing.
+ const pixels=new Uint8Array(128*128*4);
+ for(let j=0;j<128;j++)for(let i=0;i<128;i++){const p=(j*128+i)*4,v=.94+.025*Math.sin(i*Math.PI/16)*Math.cos(j*Math.PI/16)+.035*rand();pixels[p]=Math.round(255*v);pixels[p+1]=Math.round(255*v);pixels[p+2]=Math.round(255*v);pixels[p+3]=255}
+ const lawnTex=new THREE.DataTexture(pixels,128,128);lawnTex.wrapS=lawnTex.wrapT=THREE.RepeatWrapping;lawnTex.colorSpace=THREE.SRGBColorSpace;lawnTex.magFilter=THREE.LinearFilter;lawnTex.minFilter=THREE.LinearMipmapLinearFilter;lawnTex.generateMipmaps=true;lawnTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());lawnTex.needsUpdate=true;
+ grass.map=lawnTex;grass.side=THREE.DoubleSide;grass.roughness=.96;
+ const lawn=add(lawnGeo,grass,0,0,0,'Continuous S-channel lawn');lawn.castShadow=false;lawn.receiveShadow=true;
  // Add short cobble rows at each inferred lateral edge of the original channel.
  let bridgeCount=0,pebbles=0;
  if(path.length>=8){
@@ -87,7 +103,7 @@ export function createWelcomeGarden(THREE,model,renderer){
   for(const u of [8,21,34]){const p=axis(u),x=p.x+nx*side*poolR*.88,z=p.z+nz*side*poolR*.88;cylinder(.14,11,x,6.3,z,metal,'Welcome flagpole',.1)}
   const pathStart=wr*.94,pathEnd=L-sr*.85,pathLen=pathEnd-pathStart,p=axis((pathStart+pathEnd)/2),yaw=Math.atan2(tx,tz);
   // Plazas are placed just outside the channel corridor but inside the old visitor zone.
-  rect(2.1,.12,pathLen,p.x+nx*side*13.5,.06,p.z+nz*side*13.5,cream,'Parallel pedestrian pavement',yaw);
+  for(let u=pathStart+1;u<pathEnd-1;u+=1.55){const q=axis(u);rect(.95,.09,.95,q.x+nx*side*13.5,.16,q.z+nz*side*13.5,cream,'Individual lawn stepping stone',yaw)}
   for(let u=pathStart+2;u<pathEnd-1;u+=8){const q=axis(u),x=q.x+nx*side*16,z=q.z+nz*side*16;rect(2.6,.66,2.6,x,.33,z,stone,'Visitor planter');rect(2.25,.32,2.25,x,.82,z,hedge,'Trimmed planter hedge');const lx=q.x+nx*side*10.8,lz=q.z+nz*side*10.8;cylinder(.10,1.05,lx,.525,lz,black,'Bollard light');cylinder(.12,.18,lx,1.09,lz,cream,'Bollard diffuser')}
  }
  // Remove only original paired trees physically encroaching on the reconstructed
@@ -102,5 +118,5 @@ export function createWelcomeGarden(THREE,model,renderer){
  const oldStates=old.map(o=>({o,visible:o.visible,cast:o.castShadow}));
  function setVisible(on){group.visible=on;for(const q of oldStates){q.o.visible=on?false:q.visible;q.o.castShadow=on?false:q.cast}}
  setVisible(true);
- return {group,pickMeshes,removedTrees,setVisible,audit:{welcome:[w.x,w.z],spring:[f.x,f.z],center:[(w.x+f.x)/2,(w.z+f.z)/2],centerDistanceM:L,welcomeOuterDiameterM:wr*2,springOuterDiameterM:sr*2,sourceChannelPreserved:true,sourceChannelStations:path.length,bridgeCount,pebbles,originalNodesReplaced:old.map(o=>o.name),removedTreeMeshes:[...removedTrees].map(o=>o.name),geometryStatus:'photo-based indicative landscape, no surveyed dimensions',originalGLBChanged:false}}
+ return {group,pickMeshes,removedTrees,setVisible,audit:{welcome:[w.x,w.z],spring:[f.x,f.z],center:[(w.x+f.x)/2,(w.z+f.z)/2],centerDistanceM:L,welcomeOuterDiameterM:wr*2,springOuterDiameterM:sr*2,sourceChannelPreserved:true,sourceChannelStations:path.length,bridgeCount,pebbles,lawn:{widthM:38,startM:lawnStart,endM:lawnEnd,heightM:.105,steppingStones:true},originalNodesReplaced:old.map(o=>o.name),removedTreeMeshes:[...removedTrees].map(o=>o.name),geometryStatus:'photo-based indicative landscape, no surveyed dimensions',originalGLBChanged:false}}
 }
