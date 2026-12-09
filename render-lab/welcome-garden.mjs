@@ -14,6 +14,48 @@ export function oldGardenKind(name){
  if(/Kinmen Kaoliang logo plaque position/i.test(n))return 'plaque';
  return null
 }
+// Project actual top triangles into XZ. Weld shared vertices by coordinates,
+// find boundary edges, and determine outward normal from the adjacent triangle.
+export function waterBoundary(triangles){
+ const edges=new Map(),key=p=>p.map(v=>Math.round(v*10000)).join(',');
+ for(const t of triangles){
+  const [a,b,c]=t,area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(Math.abs(area)<1e-8)continue;
+  for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3],c=t[(i+2)%3],ka=key(a),kb=key(b),k=ka<kb?ka+'|'+kb:kb+'|'+ka;if(edges.has(k)){edges.get(k).count++;continue}
+   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);if(length<1e-6)continue;
+   let nx=-dz/length,nz=dx/length;if((c[0]-a[0])*nx+(c[1]-a[1])*nz>0){nx=-nx;nz=-nz}
+   edges.set(k,{a,b,nx,nz,length,count:1});
+  }
+ }
+ return [...edges.values()].filter(e=>e.count===1);
+}
+export function distanceToWater(p,triangles){
+ let best=Infinity;
+ for(const t of triangles){
+  const signs=t.map((a,i)=>{const b=t[(i+1)%3];return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])});
+  const area=(t[1][0]-t[0][0])*(t[2][1]-t[0][1])-(t[1][1]-t[0][1])*(t[2][0]-t[0][0]);if(Math.abs(area)<1e-8)continue;
+  if(signs.every(v=>v>=-1e-8)||signs.every(v=>v<=1e-8))return 0;
+  for(let i=0;i<3;i++){const a=t[i],b=t[(i+1)%3],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz;if(l<1e-12)continue;const u=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/l));best=Math.min(best,Math.hypot(p[0]-a[0]-u*dx,p[1]-a[1]-u*dz))}
+ }
+ return best
+}
+export function bankPebbleCenters(triangles,axis,step=.37){
+ const edges=waterBoundary(triangles),centers=[],minGap=.035,radius=.25;
+ // Use every real lateral edge, excluding terminal cross sections. Reject
+ // any candidate whose bounding sphere would intersect ANY water triangle.
+ for(const e of edges){
+  if(Math.abs(e.nx*axis[0]+e.nz*axis[1])>.94)continue;
+  const n=Math.max(1,Math.ceil(e.length/step));
+  for(let i=0;i<n;i++)for(let row=0;row<2;row++){
+   const t=(i+.5)/n,offset=radius+minGap+row*.37;
+   const p=[e.a[0]+(e.b[0]-e.a[0])*t+e.nx*offset,e.a[1]+(e.b[1]-e.a[1])*t+e.nz*offset];
+   if(distanceToWater(p,triangles)<radius+minGap-1e-6)continue;
+   if(centers.some(c=>c.row===row&&Math.hypot(c.x-p[0],c.z-p[1])<step*.58))continue;
+   centers.push({x:p[0],z:p[1],row,radius});
+  }
+ }
+ return {centers,edgeCount:edges.length,minimumClearanceM:minGap}
+}
+
 export function createWelcomeGarden(THREE,model,renderer){
  const old=[],found={};model.updateMatrixWorld(true);
  model.traverse(o=>{if(!o.isMesh)return;const k=oldGardenKind(o.name);if(k){old.push(o);if(!found[k])found[k]=o}});
@@ -84,11 +126,15 @@ export function createWelcomeGarden(THREE,model,renderer){
  grass.map=lawnTex;grass.side=THREE.DoubleSide;grass.roughness=.96;
  const lawn=add(lawnGeo,grass,0,0,0,'Continuous S-channel lawn');lawn.castShadow=false;lawn.receiveShadow=true;
  // Add short cobble rows at each inferred lateral edge of the original channel.
- let bridgeCount=0,pebbles=0;
+ let bridgeCount=0,pebbles=0,bankAudit=null;
  if(path.length>=8){
   const curve=new THREE.CatmullRomCurve3(path);const len=curve.getLength(),N=Math.max(40,Math.ceil(len/.36));
-  const pebGeo=new THREE.IcosahedronGeometry(1,1),pebMat=mat('#ffffff',0,.94),im=new THREE.InstancedMesh(pebGeo,pebMat,(N+1)*4),dummy=new THREE.Object3D(),color=new THREE.Color();
-  for(let i=0;i<=N;i++){const t=i/N,p=curve.getPointAt(t),d=curve.getTangentAt(t);for(const side of [-1,1])for(let row=0;row<2;row++){const a=side*(1.22+row*.23);dummy.position.set(p.x+d.z*a,.25+row*.03,p.z-d.x*a);dummy.scale.set(.18+rand()*.12,.14+rand()*.1,.19+rand()*.12);dummy.rotation.set(rand()*.4,rand()*6.28,rand()*.5);dummy.updateMatrix();im.setMatrixAt(pebbles,dummy.matrix);color.setHSL(.09+rand()*.05,.08+rand()*.18,.44+rand()*.25);im.setColorAt(pebbles++,color)}}
+  // Use actual indexed/nonindexed water top triangles, not approximate spline width.
+  const triangles=[],idx=geo.index,count=idx?idx.count:pa.count;
+  for(let i=0;i+2<count;i+=3){const t=[0,1,2].map(j=>raw[idx?idx.getX(i+j):i+j]);if(t.every(p=>p.y>=ymax-.025))triangles.push(t.map(p=>[p.x,p.z]))}
+  const banks=bankPebbleCenters(triangles,[tx,tz]);bankAudit={waterTopTriangles:triangles.length,boundaryEdges:banks.edgeCount,minimumClearanceM:banks.minimumClearanceM,method:'actual projected water triangles; bounding-sphere clearance'};
+  const pebGeo=new THREE.IcosahedronGeometry(1,1),pebMat=mat('#ffffff',0,.94),im=new THREE.InstancedMesh(pebGeo,pebMat,Math.max(1,banks.centers.length)),dummy=new THREE.Object3D(),color=new THREE.Color();
+  for(const p of banks.centers){const sy=.12+rand()*.07;dummy.position.set(p.x,.105+sy*.85,p.z);dummy.scale.set(.17+rand()*.08,sy,.17+rand()*.08);dummy.rotation.set(0,rand()*6.28,0);dummy.updateMatrix();im.setMatrixAt(pebbles,dummy.matrix);color.setHSL(.09+rand()*.05,.08+rand()*.18,.44+rand()*.25);im.setColorAt(pebbles++,color)}
   im.count=pebbles;im.name='Channel cobblestone revetment';im.castShadow=true;im.receiveShadow=false;group.add(im);
   // Bridges cross tangent at three locations; wooden planks and supports.
   for(const t of [.23,.5,.77]){const p=curve.getPointAt(t),d=curve.getTangentAt(t),yaw=Math.atan2(d.x,d.z),normal=new THREE.Vector3(d.z,0,-d.x);const along=new THREE.Vector3(d.x,0,d.z);
@@ -118,5 +164,5 @@ export function createWelcomeGarden(THREE,model,renderer){
  const oldStates=old.map(o=>({o,visible:o.visible,cast:o.castShadow}));
  function setVisible(on){group.visible=on;for(const q of oldStates){q.o.visible=on?false:q.visible;q.o.castShadow=on?false:q.cast}}
  setVisible(true);
- return {group,pickMeshes,removedTrees,setVisible,audit:{welcome:[w.x,w.z],spring:[f.x,f.z],center:[(w.x+f.x)/2,(w.z+f.z)/2],centerDistanceM:L,welcomeOuterDiameterM:wr*2,springOuterDiameterM:sr*2,sourceChannelPreserved:true,sourceChannelStations:path.length,bridgeCount,pebbles,lawn:{widthM:38,startM:lawnStart,endM:lawnEnd,heightM:.105,steppingStones:true},originalNodesReplaced:old.map(o=>o.name),removedTreeMeshes:[...removedTrees].map(o=>o.name),geometryStatus:'photo-based indicative landscape, no surveyed dimensions',originalGLBChanged:false}}
+ return {group,pickMeshes,removedTrees,setVisible,audit:{welcome:[w.x,w.z],spring:[f.x,f.z],center:[(w.x+f.x)/2,(w.z+f.z)/2],centerDistanceM:L,welcomeOuterDiameterM:wr*2,springOuterDiameterM:sr*2,sourceChannelPreserved:true,sourceChannelStations:path.length,bridgeCount,pebbles,bankAudit,lawn:{widthM:38,startM:lawnStart,endM:lawnEnd,heightM:.105,steppingStones:true},originalNodesReplaced:old.map(o=>o.name),removedTreeMeshes:[...removedTrees].map(o=>o.name),geometryStatus:'photo-based indicative landscape, no surveyed dimensions',originalGLBChanged:false}}
 }
