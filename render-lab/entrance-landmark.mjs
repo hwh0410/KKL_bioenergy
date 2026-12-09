@@ -1,9 +1,10 @@
 // Concept landmark based on supplied entrance photographs and C04 road bounds.
-export const LANDMARK=Object.freeze({id:'KKL-L01',x:144,z:135.7,height:15,bottleSpacing:24,bodyRadius:2.1,frontRoadEdgeZ:146.522,southServiceMaxZ:134.063});
+export const LANDMARK=Object.freeze({id:'KKL-L01',x:144,z:135.7,scale:2,yawDegrees:30,height:30,bottleSpacing:48,bodyRadius:4.2,frontRoadEdgeZ:146.522,southServiceMaxZ:134.063});
+export function landmarkEnvelope(){const a=LANDMARK.yawDegrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a),pts=[[-14.6,-6.3],[-14.6,9.5],[14.6,-6.3],[14.6,9.5]].map(([x,z])=>[LANDMARK.x+LANDMARK.scale*(c*x+s*z),LANDMARK.z+LANDMARK.scale*(-s*x+c*z)]);const minZ=Math.min(...pts.map(p=>p[1])),maxZ=Math.max(...pts.map(p=>p[1]));return {minX:Math.min(...pts.map(p=>p[0])),maxX:Math.max(...pts.map(p=>p[0])),minZ,maxZ,frontageBoundsOverlap:maxZ>LANDMARK.frontRoadEdgeZ,serviceBoundsOverlap:minZ<LANDMARK.southServiceMaxZ,method:'conservative rotated envelope, not triangle collision'}}
 export const profile=[[0,2.0],[.45,2.1],[6.7,2.1],[7.4,2.03],[8.15,1.75],[8.85,1.22],[9.6,.88],[13.4,.88],[13.4,0]];
 export function radiusAt(y){for(let i=1;i<profile.length;i++){const [h,r]=profile[i], [p,q]=profile[i-1];if(y<=h&&h>p)return q+(r-q)*(y-p)/(h-p)}return .88}
 export function createEntranceLandmark(THREE,renderer){
- const group=new THREE.Group();group.name='KKL-L01 Entrance landmark (illustrative)';group.position.set(LANDMARK.x,-.24,LANDMARK.z);
+ const group=new THREE.Group();group.name='KKL-L01 Entrance landmark (illustrative)';group.position.set(LANDMARK.x,-.24,LANDMARK.z);group.scale.setScalar(LANDMARK.scale);group.rotation.y=LANDMARK.yawDegrees*Math.PI/180;
  const pickMeshes=[];
  function mat(color,metalness=0,roughness=.7){return new THREE.MeshStandardMaterial({color,metalness,roughness})}
  const silver=mat('#b6c0c3',.55,.43),gold=mat('#c9a348',.65,.44),stone=mat('#292e32',.12,.56),base=mat('#b6a78d',0,.9),grass=mat('#658448',0,.93),hedge=mat('#435f32',0,.94),water=mat('#526c42',.18,.23);
@@ -39,5 +40,5 @@ export function createEntranceLandmark(THREE,renderer){
  const pool=cyl(3.4,.34,base,5.5,.17,-4.4,'Rear pool rim');pool.scale.z=.55;const surface=cyl(3.05,.045,water,5.5,.355,-4.4,'Rear pool water');surface.scale.z=.51;
  const bushGeo=new THREE.SphereGeometry(1,12,8);for(const x of [-13.4,-10,-7,-4,4,7,10,13.4]){const o=add(bushGeo,hedge,x,.42,2.0,'Low trimmed hedge');o.scale.set(1.2,.5,.65)}
  // Keep engineering equipment count separate; landmark is a selectable display overlay.
- return {group,pickMeshes,audit:{id:LANDMARK.id,anchor:[LANDMARK.x,-.24,LANDMARK.z],bottleHeightM:15,bottleCount:2,bottleCenterSpacingM:24,placement:'C04 south/east road bounds, concept estimate',logo:'simplified trace of supplied logo',originalGLBChanged:false,roadClearanceVerified:false}}
+ return {group,pickMeshes,audit:{id:LANDMARK.id,anchor:[LANDMARK.x,-.24,LANDMARK.z],bottleHeightM:LANDMARK.height,bottleCount:2,bottleCenterSpacingM:LANDMARK.bottleSpacing,scale:LANDMARK.scale,yawDegrees:LANDMARK.yawDegrees,roadEnvelope:landmarkEnvelope(),placement:'C04 south/east road bounds, concept estimate',logo:'simplified trace of supplied logo',originalGLBChanged:false,roadClearanceVerified:false}}
 }

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import {LANDMARK,radiusAt} from './entrance-landmark.mjs';
-assert.equal(LANDMARK.height,15);
+import {LANDMARK,radiusAt,landmarkEnvelope} from './entrance-landmark.mjs';
+assert.equal(LANDMARK.height,30);
+assert.equal(LANDMARK.scale,2);
+assert.equal(LANDMARK.yawDegrees,30);
+assert.equal(LANDMARK.bottleSpacing,48);
 assert.equal(radiusAt(5),2.1);
 assert.equal(radiusAt(12),.88);
-assert(LANDMARK.z+9.5<LANDMARK.frontRoadEdgeZ);
-assert(LANDMARK.z-1.2>LANDMARK.southServiceMaxZ);
-console.log('Entrance concept dimensions and south-road envelope checks passed');
+const e=landmarkEnvelope();assert(e.maxX>e.minX&&e.maxZ>e.minZ);
+assert(e.frontageBoundsOverlap&&e.serviceBoundsOverlap);
+console.log('Entrance transform verified; conservative road envelope flags require placement review',e);
