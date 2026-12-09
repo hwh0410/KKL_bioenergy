@@ -258,7 +258,9 @@ jobs:
           print('Public view audit: 2 current views; historical build artifacts excluded from Pages.')
           PY
           mkdir -p _site/render-lab
-          cp render-lab/index.html render-lab/viewer.js render-lab/performance.mjs render-lab/surface-style.js render-lab/landscape.js render-lab/architecture.mjs render-lab/outdoor-sky.mjs render-lab/presentation.mjs render-lab/stable-lod.mjs render-lab/photo-sky.mjs _site/render-lab/
+          cp render-lab/index.html render-lab/viewer.js render-lab/performance.mjs render-lab/surface-style.js render-lab/landscape.js render-lab/architecture.mjs render-lab/outdoor-sky.mjs render-lab/presentation.mjs render-lab/stable-lod.mjs render-lab/photo-sky.mjs render-lab/entrance-landmark.mjs _site/render-lab/
+          node --check render-lab/entrance-landmark.mjs
+          node render-lab/entrance-landmark.test.mjs
           node --check render-lab/photo-sky.mjs
           node render-lab/photo-sky.test.mjs
           python3 analysis/fetch_sky_assets.py _site/render-lab/sky-assets
